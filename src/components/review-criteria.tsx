@@ -13,7 +13,7 @@ export function CriteriaResults({ result, input }: { result: AIOutput; input: AI
         return <tr key={criterion.id} data-criterion-id={criterion.id}>
           <th scope="row"><span>{criterion.title}</span><span className="mt-2 block text-sm font-normal">{criterionStatusLabels[row.status]}</span></th>
           <td data-label="Dayanak"><dl className="space-y-3">{row.evidence.map((e, i) => <div key={i}><dt className="font-medium">{sources.get(e.fieldId)}</dt><dd className="whitespace-pre-wrap">{e.value}</dd></div>)}</dl>{!row.evidence.length && "Bu konuda bilgi verilmedi; varsayım yapılmadı."}</td>
-          <td data-label="Gerekçe ve etki"><p className="whitespace-pre-wrap">{row.rationale}</p><p className="mt-3"><strong>Genel sonuca etkisi: </strong>{criterionImpact(row, result, input)}</p>{row.clarificationQuestion && <p className="mt-3"><strong>Netleştirme sorusu: </strong>{row.clarificationQuestion}</p>}</td>
+          <td data-label="Gerekçe ve etki"><p className="whitespace-pre-wrap">{row.rationale}</p><p className="mt-3"><strong>Genel sonuca etkisi: </strong>{criterionImpact(row, result)}</p>{row.clarificationQuestion && <p className="mt-3"><strong>Netleştirme sorusu: </strong>{row.clarificationQuestion}</p>}</td>
         </tr>;
       })}</tbody>
     </table>

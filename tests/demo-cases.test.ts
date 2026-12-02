@@ -116,7 +116,8 @@ test("failed AI preserves application, local report and decision; manual retry h
 test("case boundary rejects AI evidence belonging to another submission", () => {
   let state = submitted();
   state = demoReducer(state, { type: "ai-start", id: "case-a", requestId: "r" });
-  const result = assessmentFixture({ concernEvidence: [{ fieldId: "reference", value: "another-case" }] });
+  const result = assessmentFixture();
+  result.criterionAssessments[0].evidence = [{ fieldId: "reference", value: "another-case" }];
   state = demoReducer(state, { type: "ai-finish", id: "case-a", requestId: "r", response: { status: "success", result } });
   assert.deepEqual(state.cases[0].ai, { status: "failed", reason: "invalid_response" });
 });

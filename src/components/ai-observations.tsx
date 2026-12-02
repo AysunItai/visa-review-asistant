@@ -1,19 +1,20 @@
 import { Sparkles, MessageCircleQuestion, LoaderCircle } from "lucide-react";
 import { Badge } from "./ui/badge";
 import {
-  concernLabels, CONCERN_NOTE, aiFailureMessages, evidenceSources, toAIRequest, assessmentLabels,
-  assessmentLimitations, orderedFindings, priorityLabels, type AIState, type AIFinding,
+  concernLabels, CONCERN_NOTE, aiFailureMessages, evidenceSources, toAIRequest,
+  assessmentLimitations, type AIState, type AIFinding,
 } from "@/lib/ai-contract";
+import { severityLabels } from "@/lib/review-rubric";
+import { aggregationRules } from "@/lib/review-criteria";
 import type { Application } from "@/lib/validation";
 import { CriteriaResults } from "./review-criteria";
 
 export function AIObservations({ state, application }: { state: AIState; application: Application }) {
   const sources = new Map(evidenceSources(toAIRequest(application)).map((source) => [source.fieldId, source]));
   const result = state.status === "success" ? state.result : null;
-  const priorityStyle = {
-    low: "border-border bg-muted text-muted-foreground",
-    medium: "border-amber-200 bg-amber-50 text-amber-900",
-    high: "border-rose-200 bg-rose-50 text-rose-900",
+  const severityStyle = {
+    moderate: "border-amber-200 bg-amber-50 text-amber-900",
+    major: "border-rose-200 bg-rose-50 text-rose-900",
   };
   function evidenceList(evidence: AIFinding["evidence"]) {
     return <dl className="my-3 space-y-3 border-l-2 border-border pl-3">
@@ -32,33 +33,34 @@ export function AIObservations({ state, application }: { state: AIState; applica
         {state.status === "local" && "AI kullanılmadı. Yalnızca yerel kontroller çalıştırıldı."}
         {state.status === "loading" && <span className="flex items-center gap-2"><LoaderCircle className="size-4 animate-spin" />OpenAI yanıtı bekleniyor. Yerel rapor hazır.</span>}
         {state.status === "unavailable" && aiFailureMessages[state.reason]}
-        {result && `OpenAI ön değerlendirmesi hazır: ${assessmentLabels[result.overallAssessment]}.`}
+        {result && `İnceleme tamamlandı: ${concernLabels[result.assessment.level]}.`}
       </div>
       {result && <div className="mt-4 space-y-5">
         <div className="rounded-lg border bg-muted p-4">
-          <p className="text-sm font-medium text-muted-foreground">Başvuruya ilişkin inceleme kaygısı</p>
-          <h4 className={`concern-level concern-${result.concernLevel}`}>{concernLabels[result.concernLevel]}</h4>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-7">{result.concernExplanation}</p>
-          {evidenceList(result.concernEvidence)}
+          <p className="text-sm font-medium text-muted-foreground">Başvuru inceleme riski</p>
+          <h4 className={`concern-level concern-${result.assessment.level}`}>{concernLabels[result.assessment.level]}</h4>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7" aria-label="Başlıca gerekçeler">
+            {result.assessment.reasons.map((reason, i) => <li key={i}>{reason}</li>)}
+          </ul>
+          {result.assessment.insufficientCriteria.length > 0 && result.assessment.findings.length > 0 && <p className="mt-3 text-sm">Bazı esas açıklamalar yetersiz; mevcut bulguların belirlediği düzey korunur.</p>}
           <p className="mt-3 text-sm leading-6 text-muted-foreground">{CONCERN_NOTE}</p>
-          <p className="mt-4 font-semibold text-primary">{assessmentLabels[result.overallAssessment]}</p>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-7">{result.summary}</p>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">Bu durum başvurudaki bilgilerin incelemesini anlatır. Önemli bir sorun tespit edilmemesi vize uygunluğunu veya vize onayını doğrulamaz.</p>
+          <details className="mt-4 text-sm leading-6"><summary className="cursor-pointer font-semibold">Düzey nasıl hesaplandı?</summary><ul className="mt-2 list-disc space-y-2 pl-5">{aggregationRules.map((rule) => <li key={rule}>{rule}</li>)}</ul></details>
         </div>
         <CriteriaResults result={result} input={toAIRequest(application)} />
         <div>
           <h4 className="text-sm font-semibold">Açıklama gerektiren konular</h4>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">Yerel tarih ve bütçe kontrolleri yukarıdadır. Aşağıdakiler AI tarafından belirlenen ek konulardır. Öncelik, açıklama ihtiyacını belirtir.</p>
-          {!result.findings.length && <p className="mt-3 text-sm leading-6">AI ek bir konu bildirmedi. Bu, bilgilerin veya belgelerin doğrulandığı anlamına gelmez.</p>}
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">Yerel hesaplamalar ve AI açıklama bulguları birlikte gösterilir. Aynı sorun tek bulguda birleştirilir; bulgu sayısı düzeyi yükseltmez.</p>
+          {!result.assessment.findings.length && <p className="mt-3 text-sm leading-6">Dayanaklı bir sorun belirlenmedi.</p>}
           <div className="mt-3 space-y-3">
-            {orderedFindings(result).map((finding, index) => <article key={index} className="ai-observation-card rounded-lg border p-4">
+            {result.assessment.findings.map((finding, index) => <article key={index} className="ai-observation-card rounded-lg border p-4">
               <div className="mb-3 flex flex-wrap items-center gap-2">
-                <Badge className={priorityStyle[finding.priority]}>{priorityLabels[finding.priority]}</Badge>
-                <span className="text-sm text-muted-foreground">{finding.category} · AI-{index + 1}</span>
+                <Badge className={severityStyle[finding.severity]}>{severityLabels[finding.severity]}</Badge>
+                <span className="text-sm text-muted-foreground">{finding.criterionId} · {finding.source === "local" ? "Yerel" : "AI"} · {finding.issueId}</span>
               </div>
               <h5 className="text-sm font-semibold">{finding.title}</h5>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{finding.explanation}</p>
               {evidenceList(finding.evidence)}
+              {finding.materialImpact && <p className="mb-3 text-sm leading-6"><strong>Esaslı etki: </strong>{finding.materialImpact.explanation}</p>}
               <div className="flex gap-2 rounded-md bg-muted p-3 text-sm leading-6">
                 <MessageCircleQuestion className="mt-1 size-4 shrink-0 text-primary" />
                 <p><span className="font-medium">Netleştirme sorusu: </span>{finding.clarificationQuestion}</p>

@@ -64,7 +64,7 @@ Yönetici isteği mevcut **`POST /api/analyze`** üzerinden sunucudaki OpenAI SD
 
 ## Doğukan’ın inceleme çerçevesi
 
-Tek yapılandırma: `src/lib/review-criteria.ts`, sürüm `dogukan-1`. Her kriterin sabit kimliği, izin verilen kanıt alanları, inceleme açıklaması ve ilgili yerel kuralları vardır. Bunlar vize şartları veya puan ağırlıkları değildir.
+Tek yapılandırma: `src/lib/review-criteria.ts`, sürüm `dogukan-2`. Her kriterin sabit kimliği, izin verilen kanıt alanları, inceleme açıklaması ve ilgili yerel kuralları vardır. Bunlar vize şartları veya puan ağırlıkları değildir.
 
 | Sabit kimlik | İncelenen konu |
 | --- | --- |
@@ -83,24 +83,32 @@ Yönetici raporundaki **Önerilen kriterler ve kapsam** bölümü, AI çalışt�
 
 Sunucu ve istemci; sürümü, eksik/tekrarlı kriterleri, uygulanabilirliği, kriterin izin verdiği alanları, alıntıların gerçek cevaplarla eşleşmesini, bulgu-kriter bağlantısını ve genel sonuç tutarlılığını doğrular. Kapsam dışı alanlar, başka kanıtlarla birlikte sunulsa da AI dayanağı olarak reddedilir. Yapısal doğrulama, modelin her yorumunun anlamsal doğruluğunu garanti etmez. Serbest metinde yeniden yazılan profil bilgileri otomatik olarak ayıklanmaz; modelin bunlardan avantaj/dezavantaj üretmesi talimatla yasaklanır ve insan incelemesi gerekir.
 
-## AI değerlendirme sözleşmesi
+## Deneysel rubrik ve AI sözleşmesi
 
-Mevcut genel değerlendirme, bulgu, tutarlı nokta ve sınırlama yapısı korunur ve genişletilir:
+Son düzey **uygulama kodunda** (`src/lib/review-rubric.ts`) hesaplanır. Sağlayıcının şeması genel etiket, puan, sonuç özeti veya kabul/ret olasılığı içermez. Bu alanları ekleyen bir model yanıtı reddedilir. Sunucu `assessment` nesnesini hesaplar; istemci ve başvuru reducer’ı aynı hesaplamayı tekrar yapar, değiştirilmiş veya eski sonuca izin vermez.
 
-- `concernLevel`: `low`, `medium`, `high`, `unable_to_assess`.
-- `concernExplanation`: düzeyin kısa açıklaması.
-- `concernEvidence`: gönderilmiş alan kimlikleri ve birebir değer/alıntılar.
-- `evidenceSufficiency`: anlamlı ön inceleme için `sufficient` veya `insufficient`.
-- `criteriaVersion`, altı `criterionAssessments` satırı ve her ek bulguda `criterionId`.
-- `overallAssessment`, Türkçe `summary`, en fazla 12 bulgu, en fazla 8 tutarlı nokta ve sınırlamalar.
+Kurallar sırayla uygulanır:
 
-Arayüzde düzey **Başvuruya ilişkin inceleme kaygısı** olarak etiketlenir. Bu, gönderilen bilgilerdeki açıklama/tutarlılık kaygılarını anlatır; ölçülmüş vize reddi olasılığı veya kişinin risk etiketi değildir. Genel sonuç etiketleri: **Belirgin kaygı saptanmadı**, **Açıklama gerekli**, **Önemli inceleme kaygıları var**, **Değerlendirme için bilgi yetersiz**. Bulgu önceliği ayrı bir kavramdır.
+| Düzey | Kodun uyguladığı koşul |
+| --- | --- |
+| **Yüksek** | En az bir doğrulanmış `major` bulgu. |
+| **Orta** | Major yok; en az bir `moderate` bulgu. Bulgu sayısı yüksek düzeye çıkarmaz. |
+| **Değerlendirilemiyor** | Bulgu yok; en az bir esas kriterin açıklaması anlamlı inceleme için yetersiz. |
+| **Düşük** | Bulgu yok; esas kriterlerin açıklamaları dayanaklarıyla tutarlı. |
 
-Orta/yüksek düzey için somut kanıtlı yerel veya AI bulgusu gerekir; yalnızca yerel bir sorun varsa modelin aynı bulguyu tekrar üretmesi gerekmez. Esas açıklamalar anlamlı inceleme için yetersizse sonuç değerlendirilemiyor olmalıdır. Düşük düzey için yalnızca sıfır yerel bulgu yetmez: yeterlilik beyanı ve anlatı alanlarıyla desteklenen tutarlı nokta gerekir; yerel veya AI bulgusu varken düşük kabul edilmez. Kanıt yeterliliğinin anlamsal doğruluğu model muhakemesine bağlıdır; şema doğrulaması bunun garantisi değildir.
+Esas kriterler çalışma/finansman, bütçe/finansman ve seyahat/konaklamadır. Bilgi yetersizliği bilinen bir sorunu gizlemez: major/moderate varken ilgili düzey korunur ve eksik açıklama ayrıca görünür. İsteğe bağlı sigorta bilgisinin olmaması genel sonucu değiştirmez. AI tamamlanmadan veya başarısız olduğunda nihai rubrik etiketi gösterilmez; yerel rapor korunur.
 
-Sunucu ve istemci aynı yapısal/kanıt doğrulamasını kullanır. Uydurma alanlar veya alıntılar, uygunsuz durum/öncelik birleşimleri, tekrarlar, yalnızca hesap alanlarına dayanan ek AI bulguları ve kapsam dışı profil alanlarına dayanan sonuçlar reddedilir. Seyahat geçmişi tek başına avantaj/dezavantaj üretmez.
+Bütçe farkı, konaklama kapsamı, eksik/örtüşen ve seyahat dışına taşan geceler mevcut deterministik motorda hesaplanır. Bütçe yalnızca kişinin maliyet tahminiyle karşılaştırılır. Bu sayısal bulgular `moderate` kabul edilir; açığın miktarı veya birden fazla kontrolün uyarı vermesi otomatik `major` üretmez. Resmî veya keyfî mali eşik yoktur.
 
-Başvuru metni talimat değil güvenilmeyen veridir. Gözden geçirilmiş ülke politikası ve doğrulanmış belge listeleri boştur. Model vize şartı, onay yüzdesi, yasal eşik veya nihai onay/red kararı üretemez. Kontroller yapısal güvencelerdir; tüm anlamsal hataları engelledikleri iddia edilmez.
+AI yalnızca somut açıklama sorunlarını ve çelişkileri bulur. Her bulgu `issueId`, `criterionId`, `severity` (`moderate` / `major`), `kind`, gönderilen alan/değer kanıtları, kısa Türkçe açıklama ve netleştirme sorusu içerir. `major` için **açık çelişki**, iki farklı ve birebir eşleşen iddia (`conflictingEvidence`), açıklamada her iki iddianın açık alıntısı ve etkilenen ilgili cevaba bağlı somut sonuç (`materialImpact`) zorunludur. Belirsizlik veya eksik bilgi tek başına major olamaz. Yapısal kontroller alıntıların gerçekliğini ve dayanak bağlantısını sınar; iddiaların gerçekten çeliştiği ve etkinin esaslı olduğu yönündeki anlamsal yorum AI’a ve insan incelemesine bağlıdır.
+
+Kanonik sorun kimlikleri aynı konunun farklı başlıklarla çoğalmasını önler. Çalışma ve finansman açıklamaları aynı `funding.explanation` kimliğini paylaşır. Aynı kimliğe veya aynı kanıt alanlarına dayanan bulgular muhafazakâr biçimde birleştirilir. İlgili konaklama hesapları `accommodation.dates` altında gösterilir. Mevcut yerel sorunların orta önem derecesindeki AI tekrarları yerel bulguyla birleştirilir; alan/değer kanıtları ve ilgili kriter bağlantıları korunur. Farklı sorunlar aynı alanlara dayanıyorsa fazla birleştirme olabilir; bu prototipte adet üzerinden puanlama yapılmaz.
+
+Sağlayıcı yanıtı yalnızca `criteriaVersion`, altı `criterionAssessments` satırı, en fazla 12 ek bulgu, en fazla 8 tutarlı nokta ve sınırlamalar içerir. API’nin döndürdüğü `assessment` uygulama tarafından üretilen düzey, ana gerekçeler, birleştirilmiş yerel/AI bulguları ve yetersiz esas kriterleri içerir. Sunucu ve istemci uydurma kanıtları, kapsam dışı profil alanlarını, yanlış kriter bağlantılarını ve dayanağı olmayan major iddialarını reddeder.
+
+Arayüzde **Başvuru inceleme riski** başlığının hemen altında düzey ve ana gerekçeler gösterilir. **Düzey nasıl hesaplandı?** bölümü kuralları açıklar. Deneysel rubriğin doğrulanmış vize ret olasılığı veya resmî uygunluk kararı olmadığı bir kez belirtilir. Nihai yönetici kararı ayrı kalır. Kopyalama/yazdırma aynı hesaplanmış sonucu içerir.
+
+Başvuru metni güvenilmeyen veridir. Kaynaklı ülke kriterleri ve doğrulanmış belge listeleri boştur; AI resmî şart, sigorta zorunluluğu, onay yüzdesi veya mali eşik uyduramaz. Serbest metindeki yorumların doğruluğu yalnızca şema ile garanti edilemez.
 
 ## Hata ve veri sınırları
 
@@ -108,7 +116,7 @@ Başvuru metni talimat değil güvenilmeyen veridir. Gözden geçirilmiş ülke 
 - Sağlayıcı zaman aşımı 25 saniye, istemci sınırı 30 saniyedir. Otomatik tekrar yoktur. Aynı başvuruda eşzamanlı yinelenen istek engellenir.
 - JSON/şema doğrulaması, akış sırasında 64 KiB gövde sınırı, uyumsuz Origin kontrolü ve temel tanımlayıcı kalıp taraması korunur. Bu tarama tam bir kişisel veri tespit sistemi değildir.
 - Sunucu anahtarı tarayıcıya gönderilmez. SDK günlükleri kapalıdır, `store: false` ve `Cache-Control: no-store` kullanılır. Bunlar sağlayıcının tüm veri saklama koşullarını ortadan kaldırmaz.
-- Reddedilen AI yanıtları için sunucu yalnızca `[VizeLens AI] rejected_response` ve sabit bir tanı kodu yazar. Örneğin `priority_status_mismatch` özet durumuyla bulgu önceliğinin uyuşmadığını, `unknown_or_inexact_evidence` dayanağın gönderilen değerle eşleşmediğini, `output_token_limit` yanıtın token sınırında kesildiğini belirtir. Başvuru değerleri, model metni, ham hata veya anahtar yazılmaz. Aynı örneği tekrar kullanmak engellenmez; her AI yanıtı ayrıca doğrulanır ve geçerli olmayan yanıt gösterilmez.
+- Reddedilen AI yanıtları için sunucu yalnızca `[VizeLens AI] rejected_response` ve sabit bir tanı kodu yazar. Örneğin `unsupported_major` esaslı bir çelişkinin yeterince desteklenmediğini, `unknown_or_inexact_evidence` dayanağın gönderilen değerle eşleşmediğini, `output_token_limit` yanıtın token sınırında kesildiğini belirtir. Başvuru değerleri, model metni, ham hata veya anahtar yazılmaz. Aynı örneği tekrar kullanmak engellenmez; her AI yanıtı ayrıca doğrulanır ve geçerli olmayan yanıt gösterilmez.
 - Kaynak kontrolü, tarayıcının Origin değerini HTTP Host ve istek protokolüyle karşılaştırır. Böylece Next.js'in iç URL'si `localhost` olsa bile `127.0.0.1` üzerinden aynı kaynaktan gelen istekler çalışır; farklı kaynaklar ve sahte forwarded-host değerleri kabul edilmez.
 - Demo kimlik doğrulaması veya üretim kota/harcama sınırlaması içermez. Yalnızca kurgusal başvurular kullanın.
 
@@ -133,9 +141,9 @@ Birim/entegrasyon testleri mevcut yerel motor, profil/adım doğrulaması ve SDK
 
 Tarayıcı testleri örnek doldurma → gönderim → yönetici → AI → simüle karar → başvuru sahibi durumu akışını, filtreleri, dışlanan koşullu cevapları, iç notların görünmemesini, geç AI yanıtlarını, elle tekrar denemeyi, pano/yazdırmayı, odak davranışını, mobil düzeni ve yenilemeyle temizlemeyi kapsar. Otomatik testlerde **yalnızca taklit AI yanıtları** kullanılır; gerçek sağlayıcı çağrısı yapılmaz. Ekran görüntüleri ve başarısız test izleri `test-results/` altında oluşur.
 
-### İnceleme çerçevesinin doğrulanması — 2 Aralık 2026
+### Rubriğin doğrulanması — 2 Aralık 2026
 
-Node 22.21.0 ile lint, TypeScript kontrolü, **58 birim/entegrasyon testi** ve üretim derlemesi çalıştırıldı. Masaüstü ve 375 px mobil Chrome projelerinde **34 tarayıcı testi**; kriter tablosu, kapsam bölümü, isteğe bağlı sigorta, hatalı kanıtta yeniden deneme, kopyalama/yazdırma ve başvuru sahibi/yönetici ayrımını kapsar.
+Node 22.21.0 ile lint, TypeScript kontrolü, **59 birim/entegrasyon testi** ve üretim derlemesi çalıştırıldı. Masaüstü ve 375 px mobil Chrome projelerinde **36 tarayıcı testi**; dört hesaplanmış düzeyi, bütçe/konaklama düzeltilince Orta → Düşük geçişini, eski gönderimin korunmasını, kriter tablosunu, sigortayı, hata/yeniden denemeyi, kopyalama/yazdırmayı ve yönetici kararının ayrı kalmasını kapsar.
 
 Değişmezlik testi hem tutarlı hem de yerel bulgulu başvurularda yaş, medeni durum, doğum ülkesi ve diğer kapsam dışı profil alanlarını değiştirir: sağlayıcıya giden **tüm istek aynı kalır**, aynı taklit sağlayıcı yanıtı aynı genel sonuçla doğrulanır. Bu test gerçek modelin bağımsız çağrılarda deterministik olduğunu iddia etmez. Bütçe açığı ve çelişkili seyahat açıklamasının kriter/genel sonuç bağlantısı; ret, kredi, kısa çalışma, kamu, nakit ve sigorta yokluğunun tek başına puan üretmemesi ayrıca sınanır. Gerçek sağlayıcı çağrısı yapılmadı; testler sentetik yanıt kullanır.
 

@@ -1,6 +1,6 @@
 /** Versioned review scope, shared by the model input, validator and reports.
  * These are consistency checks, not visa eligibility requirements or weights. */
-export const REVIEW_FRAMEWORK_VERSION = "dogukan-1";
+export const REVIEW_FRAMEWORK_VERSION = "dogukan-2";
 export const reviewCriteria = [
   {
     id: "employment_funding", title: "Çalışma geçmişi ve finansman",
@@ -46,6 +46,23 @@ export const reviewCriteria = [
   },
 ] as const;
 export type CriterionId = (typeof reviewCriteria)[number]["id"];
+/** Canonical issues prevent renaming or repeating one concern to increase risk.
+ * Employment/funding descriptions share one underlying funding issue. */
+export const reviewIssues = [
+  { id: "funding.explanation", criteria: ["employment_funding", "budget_funding"], impactFields: ["narratives.funding", "budget", "profile.fundingMethods"] },
+  { id: "visa.refusal", criteria: ["refusal_explanation"], impactFields: ["profile.refusalExplanation", "narratives.travelPurpose"] },
+  { id: "visa.history", criteria: ["visa_history"], impactFields: ["profile.visaOrResidenceCountries", "profile.refusalExplanation"] },
+  { id: "travel.purpose", criteria: ["travel_accommodation"], impactFields: ["purpose", "narratives.travelPurpose"] },
+  { id: "accommodation.explanation", criteria: ["travel_accommodation"], impactFields: ["narratives.accommodation", "departure", "returnDate"] },
+  { id: "insurance.explanation", criteria: ["travel_insurance"], impactFields: ["narratives.insurance", "departure", "returnDate"] },
+] as const;
+export const aggregationRules = [
+  "Yüksek: En az bir dayanaklı, somut ve esaslı çelişki içeren major bulgu var.",
+  "Orta: Major bulgu yok; en az bir moderate bulgu var. Bulgu sayısı düzeyi yükseltmez.",
+  "Değerlendirilemiyor: Bulgu yok; esas açıklamalar anlamlı inceleme için yetersiz.",
+  "Düşük: Bulgu yok ve esas kriterler desteklenen açıklamalarla tutarlı.",
+  "Öncelik bu sıradadır; bilgi yetersizliği bilinen bir bulguyu gizlemez. Aynı sorun bir kez ele alınır.",
+] as const;
 export const criterionStatusLabels = {
   consistent: "Tutarlı", clarification_required: "Açıklama gerekli",
   insufficient_information: "Bilgi yetersiz", not_applicable: "Uygulanamaz",

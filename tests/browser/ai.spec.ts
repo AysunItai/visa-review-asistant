@@ -1,7 +1,8 @@
 import { test, expect, type Route } from "@playwright/test";
 import { seedAdmin, loadSample, finalStep, submit, openSubmitted } from "./flow-helpers";
-import { assessmentFixture } from "../fixtures/assessment";
-import type { AIOutput } from "../../src/lib/ai-contract";
+import { assessmentFixture, criterionFixture, majorPurposeFinding, moderateFundingFinding } from "../fixtures/assessment";
+import { toAIRequest } from "../../src/lib/ai-contract";
+import { getSample } from "../../src/lib/samples";
 
 test("browser same-origin API requests pass the origin guard without calling OpenAI", async ({ page }) => {
   await page.goto("/");
@@ -19,7 +20,10 @@ test("failed and invalid AI preserve the case and internal note, with an honest 
   await page.route("**/api/analyze", async (route) => {
     calls++;
     if (calls === 1) return route.fulfill({ status: 504, json: { status: "unavailable", reason: "timeout" } });
-    if (calls === 2) return route.fulfill({ json: { status: "success", result: assessmentFixture({ concernEvidence: [{ fieldId: "invented", value: "Fake" }] }) } });
+    if (calls === 2) {
+      const result = assessmentFixture(); result.criterionAssessments[0].evidence = [{ fieldId: "invented", value: "Fake" }];
+      return route.fulfill({ json: { status: "success", result } });
+    }
     return route.fulfill({ json: { status: "success", result: assessmentFixture() } });
   });
   await seedAdmin(page);
@@ -57,16 +61,30 @@ test("duplicate AI clicks send once and a late result belongs only to the origin
   expect(calls).toBe(1);
 });
 
-test("AI presents all concern levels separately from clarification priority and human decision", async ({ page }) => {
-  const finding = { criterionId: "travel_accommodation" as const, category: "Belirsizlik" as const, priority: "low" as const, title: "Gezi planını ayrıntılandırın", explanation: "Ziyaret planının ayrıntıları açıklanabilir.", evidence: [{ fieldId: "narratives.travelPurpose", value: "Müzeleri" }], clarificationQuestion: "Hangi müzeleri ziyaret edeceksiniz?" };
+test("application derives all rubric levels from findings without choosing a human decision", async ({ page }) => {
   for (const [level, label] of [["low", "Düşük"], ["medium", "Orta"], ["high", "Yüksek"], ["unable_to_assess", "Değerlendirilemiyor"]] as const) {
     await page.unrouteAll();
-    const result: AIOutput = assessmentFixture({ concernLevel: level, evidenceSufficiency: level === "unable_to_assess" ? "insufficient" : "sufficient", overallAssessment: level === "low" ? "no_material_concern_identified" : level === "unable_to_assess" ? "insufficient_information" : "clarification_required", findings: ["medium", "high"].includes(level) ? [finding] : [] });
-    await page.route("**/api/analyze", (route) => route.fulfill({ json: { status: "success", result } }));
-    await seedAdmin(page); await page.getByRole("button", { name: "DEMO-2026-001 başvurusunu incele" }).click();
+    await page.route("**/api/analyze", (route) => {
+      const application = route.request().postDataJSON().application;
+      const input = toAIRequest(application);
+      const findings = level === "high" ? [majorPurposeFinding(application)] : level === "medium" ? [moderateFundingFinding(application)] : [];
+      const result = assessmentFixture({ findings,
+        criterionAssessments: criterionFixture(input, { findings, insufficientCriteria: level === "unable_to_assess" ? ["employment_funding"] : [] }),
+      }, input);
+      return route.fulfill({ json: { status: "success", result } });
+    });
+    await page.goto("/"); await loadSample(page, level === "high" ? "purposeConflict" : "consistent");
+    if (level === "unable_to_assess") {
+      await page.getByRole("button", { name: "Devam", exact: true }).click();
+      await page.getByRole("button", { name: "Devam", exact: true }).click();
+      await page.getByLabel("Finansman açıklaması", { exact: true }).fill("Henüz açıklayamıyorum.");
+      await page.getByRole("button", { name: "Devam", exact: true }).click();
+    } else await finalStep(page);
+    await submit(page); await openSubmitted(page, getSample(level === "high" ? "purposeConflict" : "consistent").reference);
     await page.getByRole("button", { name: "AI değerlendirmesi oluştur", exact: true }).click();
     await expect(page.locator(".concern-level")).toHaveText(label);
-    if (level === "high") await expect(page.getByText("Düşük öncelik", { exact: true })).toBeVisible();
+    await expect(page.getByText("Başvuru inceleme riski", { exact: true })).toBeVisible();
+    if (level === "high") await expect(page.getByText("Önemli sorun", { exact: true })).toBeVisible();
     await expect(page.locator('[name="human-decision"]:checked')).toHaveCount(0);
     await expect(page.locator(".case-overview .case-badge")).toHaveText("İnceleniyor");
   }

@@ -38,7 +38,7 @@ test("applicant submits, admin analyzes and confirms a separate decision, applic
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Raporu kopyala", exact: true }).click();
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toContain("YÖNETİCİYE ÖZEL"); expect(text).toContain("Başvuruya ilişkin inceleme kaygısı: Düşük");
+  expect(text).toContain("YÖNETİCİYE ÖZEL"); expect(text).toContain("Başvuru inceleme riski: Düşük");
   expect(text).toContain("Karar: Onaylandı"); expect(text).toContain("Seyahat amacı açıklaması");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".demo-header")).toBeHidden();

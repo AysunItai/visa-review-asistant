@@ -60,3 +60,31 @@ test("missing insurance is visible without increasing concern and invalid criter
   await expect(page.locator(".concern-level")).toHaveText("Düşük");
   expect(calls).toBe(2);
 });
+
+test("correcting budget and accommodation changes the new assessment while preserving the original and human decisions", async ({ page }) => {
+  await page.route("**/api/analyze", (route) => {
+    const input = toAIRequest(route.request().postDataJSON().application);
+    return route.fulfill({ json: { status: "success", result: assessmentFixture({}, input) } });
+  });
+  await page.goto("/"); await loadSample(page, "clarification");
+  const returnDate = await page.getByLabel("Dönüş tarihi", { exact: true }).inputValue();
+  await next(page); await next(page); await next(page); await submit(page); await openSubmitted(page, "ÖRNEK-001");
+  await page.getByRole("button", { name: "AI değerlendirmesi oluştur", exact: true }).click();
+  await expect(page.locator(".concern-level")).toHaveText("Orta");
+  await expect(page.getByRole("list", { name: "Başlıca gerekçeler" })).toContainText("bütçe");
+  await page.getByRole("button", { name: "Başvuru sahibine geç" }).click();
+  await page.getByRole("button", { name: "Yeni kurgusal başvuru" }).click();
+  await loadSample(page, "clarification");
+  await page.getByLabel("Başvuru referansı", { exact: true }).fill("DÜZELTME-001");
+  await next(page); await next(page);
+  await page.getByLabel("Kullanılabilir seyahat bütçesi", { exact: true }).fill("2400");
+  await page.getByLabel("Çıkış tarihi", { exact: true }).fill(returnDate);
+  await next(page); await submit(page); await openSubmitted(page, "DÜZELTME-001");
+  await page.getByRole("button", { name: "AI değerlendirmesi oluştur", exact: true }).click();
+  await expect(page.locator(".concern-level")).toHaveText("Düşük");
+  await expect(page.locator('[name="human-decision"]:checked')).toHaveCount(0);
+  await page.getByRole("button", { name: "Başvurulara dön" }).click();
+  await page.getByRole("button", { name: "ÖRNEK-001 başvurusunu incele" }).click();
+  await expect(page.locator(".concern-level")).toHaveText("Orta");
+  await expect(page.locator('[name="human-decision"]:checked')).toHaveCount(0);
+});
