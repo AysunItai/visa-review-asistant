@@ -1,8 +1,6 @@
 import { profileLabels } from "./applicant-profile.ts";
 import { declarations } from "./validation.ts";
-import { reportText } from "./review.ts";
-import { aiReportText, evidenceSources } from "./ai-contract.ts";
-import { proposedScope, REVIEW_FRAMEWORK_VERSION } from "./review-criteria.ts";
+import { aiReportText } from "./ai-contract.ts";
 import { caseAIRequest, reportAIState, statusLabels, formatTimestamp, type DemoCase } from "./demo-cases.ts";
 
 export interface AnswerEntry { id: string; label: string; value: string }
@@ -41,16 +39,9 @@ export function caseReportText(entry: DemoCase): string {
   return [
     "VizeLens — Yönetici inceleme raporu", "Demo ortamı · Yalnızca kurgusal başvuru",
     `Gönderim: ${formatTimestamp(entry.submittedAt)}`, `Durum: ${statusLabels[entry.status]}`,
-    "", "GÖNDERİLEN BAŞVURU YANITLARI",
+    "", "BAŞVURU BİLGİLERİ",
     ...submittedSections(entry).flatMap((section) => ["", section.title, ...section.entries.map((item) => `${item.label}: ${item.value}`)]),
-    "", "YEREL KONTROLLER", reportText(entry.local),
-    "", "AI ÖN DEĞERLENDİRMESİ", aiReportText(reportAIState(entry.ai), caseAIRequest(entry)),
-    "", `ÖNERİLEN KRİTERLER VE KAPSAM · ${REVIEW_FRAMEWORK_VERSION}`,
-    ...proposedScope(evidenceSources(caseAIRequest(entry))).flatMap((item) => [
-      `${item.proposal} [${item.id}]`,
-      item.answers.length ? item.answers.map((answer) => `${answer.label}: ${answer.value}`).join("; ") : "İlgili bilgi toplanmıyor veya bu başvuruda verilmedi.",
-      item.usage,
-    ]),
+    "", "BAŞVURU İNCELEMESİ", aiReportText(reportAIState(entry.ai), caseAIRequest(entry)),
     "", "İNSAN DEĞERLENDİRMESİ — SİMÜLE KARAR",
     `İç inceleme notu: ${entry.reviewerNote || "Not eklenmedi."}`,
     ...(entry.decision ? [`Karar: ${statusLabels[entry.status]}`, `Gerekçe: ${entry.decision.reason || "Belirtilmedi."}`, `Karar tarihi: ${formatTimestamp(entry.decision.decidedAt)}`] : ["Henüz karar kaydedilmedi."]),

@@ -3,9 +3,10 @@ import { applicationSchema, declarations, type Application } from "./validation.
 import { profileLabels, type ApplicantProfile } from "./applicant-profile.ts";
 import { narrativeFields, hasIdentifierLikeText } from "./narratives.ts";
 import { reviewValidatedContext } from "./review.ts";
-import { reviewCriteria, reviewEvidenceSources, criteriaForReview, criterionAcceptsField, criterionLocalFindings, criterionStatusLabels, REVIEW_FRAMEWORK_VERSION, reviewIssues } from "./review-criteria.ts";
+import { reviewCriteria, reviewEvidenceSources, criteriaForReview, criterionAcceptsField, criterionLocalFindings, REVIEW_FRAMEWORK_VERSION, reviewIssues } from "./review-criteria.ts";
 
-import { aiFindingSchema, evidenceItemSchema, evidenceSchema, criterionIdSchema, rubricAssessmentSchema, aggregateReview, severityLabels, type AIFinding } from "./review-rubric.ts";
+import { aiFindingSchema, evidenceItemSchema, evidenceSchema, criterionIdSchema, rubricAssessmentSchema, aggregateReview, deterministicRubricFindings, type AIFinding } from "./review-rubric.ts";
+import { assessmentDetails, assessmentSummary } from "./assessment-presentation.ts";
 export type { AIFinding } from "./review-rubric.ts";
 
 type ConditionalProfileKey = "travelRegions" | "visaOrResidenceCountries" | "visaRefusalCountries" |
@@ -115,12 +116,6 @@ export const REQUIRED_LIMITATIONS = [
   "Kaynaklı ülke kriteri sağlanmadı; ülkeye özgü şart veya finansal eşik uygulanmadı.",
   "Bilgiler başvuru sahibinin beyanıdır. Belgeler yüklenmedi veya doğrulanmadı; kurgusal alıntılar belge kanıtı değildir.",
 ] as const;
-export function assessmentLimitations(result: AIOutput): string[] {
-  return [...new Set([...REQUIRED_LIMITATIONS, ...result.limitations])];
-}
-export function orderedFindings(result: AIOutput): AIFinding[] {
-  return [...result.findings].sort((a, b) => Number(b.severity === "major") - Number(a.severity === "major"));
-}
 export type AIValidationCode = "schema" | "prohibited_claim" | "unknown_or_inexact_evidence" | "partial_structured_evidence"
   | "duplicate_local_finding" | "contradicted_consistent_point" | "unsupported_positive"
   | "criterion_coverage" | "criterion_evidence" | "criterion_status" | "criterion_finding"
@@ -236,14 +231,6 @@ export function reviewModelInput(input: AIRequest) {
     computedContext: { nights: local.nights, coveredNights: local.coveredNights }, deterministicChecks: local,
   };
 }
-export function criterionImpact(row: CriterionAssessment, result: AIOutput): string {
-  const findings = result.assessment.findings.filter((f) => f.criterionIds.includes(row.criterionId));
-  if (findings.length) return findings.map((f) => `${severityLabels[f.severity]} · ${f.source === "local" ? "Yerel bulgu" : "AI bulgusu"}: ${f.title}`).join("; ");
-  if (result.assessment.insufficientCriteria.includes(row.criterionId)) return result.assessment.level === "unable_to_assess"
-    ? "Esas açıklama yetersizliği nedeniyle genel değerlendirme yapılamıyor."
-    : "Esas açıklama yetersiz; bilinen bulguların belirlediği düzey korunur.";
-  return "Genel kaygıyı artıran bir bulgu yok; otomatik avantaj veya puan verilmez.";
-}
 
 export const aiFailureReasons = ["not_configured", "timeout", "provider_error", "invalid_response", "invalid_input", "privacy", "consent_required", "cancelled", "refused"] as const;
 export type AIFailureReason = (typeof aiFailureReasons)[number];
@@ -264,32 +251,23 @@ export const aiFailureMessages: Record<AIFailureReason, string> = {
   cancelled: "AI isteği iptal edildi. Başvuru korundu; yeniden deneyebilirsiniz.",
   refused: "Sağlayıcı bu istek için değerlendirme üretmedi. Yerel rapor kullanılabilir; bilgileri gözden geçirip yeniden deneyebilirsiniz.",
 };
-export function aiStatusLabel(state: AIState): string {
-  return state.status === "success" ? "Yerel kontroller + AI Ön Değerlendirme" : state.status === "loading" ? "Yerel rapor hazır · AI bekleniyor" : "Yalnızca yerel kontroller";
-}
 export function aiReportText(state: AIState, input: AIRequest): string {
-  if (state.status === "local") return "AI kullanılmadı. Yalnızca yerel kontroller çalıştırıldı.";
-  if (state.status === "loading") return "AI isteği sürüyor; bu kopyada AI sonucu yok.";
-  if (state.status === "unavailable") return aiFailureMessages[state.reason];
-  const result = state.result;
+  const result = state.status === "success" ? state.result : null;
   const sources = new Map(evidenceSources(input).map((s) => [s.fieldId, s.label]));
-  const evidenceText = (evidence: AIFinding["evidence"]) => evidence.map((e) => `Dayanak [${e.fieldId}] ${sources.get(e.fieldId)}: ${e.value}`);
+  const evidenceText = (evidence: AIFinding["evidence"]) => evidence.map((e) => `${sources.get(e.fieldId)}: ${e.value}`);
+  const findings = result?.assessment.findings ?? deterministicRubricFindings(input.application);
   return [
-    "Yerel kontroller + AI açıklama incelemesi",
-    `Başvuru inceleme riski: ${concernLabels[result.assessment.level]}`,
-    ...result.assessment.reasons, CONCERN_NOTE,
-    "BİRLEŞTİRİLMİŞ BULGULAR",
-    ...result.assessment.findings.flatMap((f) => [`[${f.issueId}] ${f.criterionId} · ${f.severity} · ${f.source === "local" ? "Yerel" : "AI"}: ${f.title}`,
+    ...(result ? [`Başvuru inceleme riski: ${concernLabels[result.assessment.level]}`, assessmentSummary(result)]
+      : [state.status === "unavailable" ? aiFailureMessages[state.reason] : state.status === "loading" ? "AI isteği sürüyor; yerel bulgular hazır." : "AI kullanılmadı. Yalnızca yerel kontroller çalıştırıldı."]),
+    "Bulgular",
+    ...findings.flatMap((f) => [`${f.criterionId} · ${f.severity} · ${f.source === "local" ? "Yerel" : "AI"}: ${f.title}`,
       f.explanation, ...evidenceText(f.evidence), ...(f.materialImpact ? [`Esaslı etki: ${f.materialImpact.explanation}`] : []), `Netleştirme sorusu: ${f.clarificationQuestion}`]),
-    `Kriter bazlı inceleme · ${result.criteriaVersion}`,
-    ...reviewCriteria.flatMap((criterion) => {
-      const row = result.criterionAssessments.find((item) => item.criterionId === criterion.id)!;
-      return [`${criterion.title} [${criterion.id}]: ${criterionStatusLabels[row.status]}`, row.rationale,
-        ...(row.evidence.length ? evidenceText(row.evidence) : ["Dayanak: Bu konuda bilgi verilmedi; varsayım yapılmadı."]),
-        `Genel sonuca etkisi: ${criterionImpact(row, result)}`,
-        ...(row.clarificationQuestion ? [`Netleştirme sorusu: ${row.clarificationQuestion}`] : [])];
-    }),
-    "Tutarlı noktalar", ...result.consistentPoints.flatMap((p) => [p.explanation, ...evidenceText(p.evidence)]),
-    "Değerlendirme sınırları", ...assessmentLimitations(result),
+    ...(!findings.length ? ["Dayanaklı bir sorun belirlenmedi."] : []),
+    ...(result ? ["İnceleme ayrıntıları", ...assessmentDetails(result).flatMap((group) => [
+      `${group.title}: ${group.status}`, group.explanation,
+      ...(group.evidence.length ? evidenceText(group.evidence) : ["Bu konuda bilgi verilmedi; varsayım yapılmadı."]),
+      ...group.questions.map((q) => `Netleştirme sorusu: ${q}`),
+    ])] : []),
+    CONCERN_NOTE,
   ].join("\n");
 }

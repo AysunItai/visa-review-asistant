@@ -3,7 +3,7 @@ import { loadSample, next, submit, openSubmitted, seedAdmin } from "./flow-helpe
 import { assessmentFixture, criterionFixture } from "../fixtures/assessment";
 import { toAIRequest } from "../../src/lib/ai-contract";
 
-test("optional insurance reaches criterion results, scope, copy and print but applicant sees only status", async ({ page, context }, testInfo) => {
+test("five details groups replace legacy content in screen, copied and printed reports", async ({ page, context }, testInfo) => {
   const insurance = "Sigorta kapsamını henüz belirlemedim; bu konuda bir belge sunmadım.";
   await page.route("**/api/analyze", async (route) => {
     const data = route.request().postDataJSON();
@@ -18,28 +18,43 @@ test("optional insurance reaches criterion results, scope, copy and print but ap
   await field.fill(insurance); await next(page);
   await expect(page.locator(".application-summary")).toContainText(insurance);
   await submit(page); await openSubmitted(page);
-  await expect(page.getByRole("heading", { name: "Önerilen kriterler ve kapsam" })).toBeVisible();
-  await expect(page.locator("#criteria-scope")).toContainText("Bekâr −");
-  await expect(page.locator("#criteria-scope")).toContainText("Çifte vatandaşlık +");
+  await expect(page.getByRole("heading", { name: "Önerilen kriterler ve kapsam" })).toHaveCount(0);
+  await expect(page.locator("#criteria-scope")).toHaveCount(0);
   await page.getByRole("button", { name: "AI değerlendirmesi oluştur", exact: true }).click();
-  const table = page.getByRole("table", { name: "Kriter bazlı inceleme sonuçları" });
-  await expect(table.locator("tbody tr")).toHaveCount(6);
-  await expect(table.locator('[data-criterion-id="travel_insurance"]')).toContainText(insurance);
-  await expect(table.locator('[data-criterion-id="travel_insurance"]')).toContainText("Genel kaygıyı artıran bir bulgu yok");
+  const details = page.locator(".review-details");
+  await expect(details).not.toHaveAttribute("open", "");
+  await details.getByText("İnceleme ayrıntıları", { exact: true }).click();
+  await expect(details.locator("[data-review-group]")).toHaveCount(5);
+  await expect(details.locator('[data-review-group="supporting_evidence"]')).toContainText(insurance);
+  await expect(page.locator("#submitted-answers")).toContainText("Bekar");
+  await expect(page.locator("#submitted-answers")).toContainText("Yaşınız");
+  const legacy = /Önerilen kriterler ve kapsam|Doğukan|dogukan-2|Çerçeve:|Bekâr –|Nakit \+; kredi/i;
+  await expect(page.locator("body")).not.toContainText(legacy);
+  await expect(page.locator("#review-report")).toContainText("Bu deneysel inceleme rubriği");
   await expect(page.locator(".concern-level")).toHaveText("Düşük");
   await expect(page.locator('[name="human-decision"]:checked')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Raporu kopyala", exact: true }).click();
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toContain("Kriter bazlı inceleme"); expect(text).toContain("ÖNERİLEN KRİTERLER VE KAPSAM"); expect(text).toContain(insurance);
+  expect(text).toContain("İnceleme ayrıntıları"); expect(text).not.toMatch(legacy); expect(text).toContain(insurance);
+  expect(text).toContain("BAŞVURU BİLGİLERİ"); expect(text).toContain("Bekar");
+  expect(text.match(/Bu deneysel inceleme rubriği/g)).toHaveLength(1);
+  for (const title of ["Finansman", "Seyahat amacı", "Konaklama", "Bilgi tutarlılığı", "Destekleyici kanıtlar"]) expect(text).toContain(title);
+  await details.getByText("İnceleme ayrıntıları", { exact: true }).click();
   await page.emulateMedia({ media: "print" });
-  await expect(table).toBeVisible(); await expect(page.locator("#criteria-scope")).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+  for (const group of await details.locator("[data-review-group]").all()) await expect(group).toBeVisible();
+  await expect(page.locator("#submitted-answers")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(legacy);
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   await page.emulateMedia({ media: "screen" });
-  await table.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: testInfo.outputPath("criteria-table.png") });
+  await expect(details).not.toHaveAttribute("open", "");
+  await details.getByText("İnceleme ayrıntıları", { exact: true }).click();
+  await details.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath("review-details.png") });
   await page.getByRole("button", { name: "Başvuru sahibine geç" }).click();
-  await expect(page.locator("#criteria-scope, #criteria-results-title, #human-review")).toHaveCount(0);
+  await expect(page.locator(".review-details, #human-review")).toHaveCount(0);
 });
 
 test("missing insurance is visible without increasing concern and invalid criterion evidence offers retry", async ({ page }) => {
@@ -52,9 +67,10 @@ test("missing insurance is visible without increasing concern and invalid criter
   await seedAdmin(page); await page.getByRole("button", { name: "DEMO-2026-001 başvurusunu incele" }).click();
   await page.getByRole("button", { name: "AI değerlendirmesi oluştur", exact: true }).click();
   await expect(page.locator("#analysis-section").getByRole("alert")).toContainText("doğrulanamadı");
-  await expect(page.getByRole("table", { name: "Kriter bazlı inceleme sonuçları" })).toHaveCount(0);
+  await expect(page.locator(".review-details")).toHaveCount(0);
   await page.getByRole("button", { name: "AI değerlendirmesini yeniden dene" }).click();
-  const insurance = page.locator('[data-criterion-id="travel_insurance"]');
+  await page.getByText("İnceleme ayrıntıları", { exact: true }).click();
+  const insurance = page.locator('[data-review-group="supporting_evidence"]');
   await expect(insurance).toContainText("Bilgi yetersiz");
   await expect(insurance).toContainText("Bu konuda bilgi verilmedi; varsayım yapılmadı.");
   await expect(page.locator(".concern-level")).toHaveText("Düşük");
@@ -71,7 +87,7 @@ test("correcting budget and accommodation changes the new assessment while prese
   await next(page); await next(page); await next(page); await submit(page); await openSubmitted(page, "ÖRNEK-001");
   await page.getByRole("button", { name: "AI değerlendirmesi oluştur", exact: true }).click();
   await expect(page.locator(".concern-level")).toHaveText("Orta");
-  await expect(page.getByRole("list", { name: "Başlıca gerekçeler" })).toContainText("bütçe");
+  await expect(page.getByLabel("Sonuç açıklaması")).toContainText("bütçe");
   await page.getByRole("button", { name: "Başvuru sahibine geç" }).click();
   await page.getByRole("button", { name: "Yeni kurgusal başvuru" }).click();
   await loadSample(page, "clarification");

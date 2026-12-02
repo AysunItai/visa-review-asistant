@@ -136,6 +136,6 @@ test("human reasons are required for rejection and information requests; statuse
     assert.equal(applicantReceipt(state.cases[0]).status, status);
   }
   const text = caseReportText(state.cases[0]);
-  assert.match(text, /GÖNDERİLEN BAŞVURU YANITLARI/); assert.match(text, /İNSAN DEĞERLENDİRMESİ — SİMÜLE KARAR/);
+  assert.match(text, /BAŞVURU BİLGİLERİ/); assert.match(text, /İNSAN DEĞERLENDİRMESİ — SİMÜLE KARAR/);
   assert.match(text, /Açıklama gerekiyor/);
 });

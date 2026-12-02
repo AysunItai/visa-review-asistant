@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { zodTextFormat } from "openai/helpers/zod";
 import { aiOutputSchema, inspectAIOutput, validateAIOutput, toAIRequest, reviewModelInput, aiReportText, type AIObservations, type AIRequest } from "../src/lib/ai-contract.ts";
 import { deterministicRubricFindings, type AIFinding } from "../src/lib/review-rubric.ts";
-import { reviewCriteria, contextOnlyCriteria } from "../src/lib/review-criteria.ts";
+import { reviewCriteria, excludedReviewFields } from "../src/lib/review-criteria.ts";
 import { getSample } from "../src/lib/samples.ts";
 import { applicationSchema, type Application } from "../src/lib/validation.ts";
 import { analyzeRequest } from "../src/server/analyze.ts";
@@ -210,7 +210,7 @@ test("criterion coverage, exact evidence, permitted fields and unavailable insur
   }
   const model = reviewModelInput(input);
   assert.deepEqual(model.reviewCriteria.map((c) => c.id), reviewCriteria.map((c) => c.id));
-  const excluded = contextOnlyCriteria.flatMap((c) => [...c.fields]);
+  const excluded = [...excludedReviewFields];
   assert.ok(!model.fields.some((s) => (excluded as string[]).includes(s.fieldId)));
   assert.deepEqual(model.reviewedVisaCriteria, []);
   assert.equal(raw.criterionAssessments.find((c) => c.criterionId === "travel_insurance")!.status, "insufficient_information");

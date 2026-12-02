@@ -4,11 +4,10 @@ import { useState } from "react";
 import { ArrowLeft, Copy, Printer, Sparkles, LoaderCircle, FileText } from "lucide-react";
 import { Button } from "./ui/button";
 import { CaseStatus } from "./case-status";
-import { ReviewReport } from "./review-report";
+import { AIObservations } from "./ai-observations";
 import { HumanReview } from "./human-review";
 import { caseReportText, submittedSections } from "@/lib/case-report";
-import { reportAIState, formatTimestamp, caseAIRequest, type DemoCase, type DecisionInput } from "@/lib/demo-cases";
-import { CriteriaScope } from "./review-criteria";
+import { reportAIState, formatTimestamp, type DemoCase, type DecisionInput } from "@/lib/demo-cases";
 import { formatDate } from "@/lib/dates";
 
 export function AdminDetail({ entry, onBack, onAnalyze, onNote, onDecision }: {
@@ -30,11 +29,11 @@ export function AdminDetail({ entry, onBack, onAnalyze, onNote, onDecision }: {
       <CaseStatus status={entry.status} />
       <dl className="case-overview-meta"><div><dt>Seyahat tarihleri</dt><dd>{formatDate(entry.application.departure)} – {formatDate(entry.application.returnDate)}</dd></div><div><dt>Başvuru tarihi</dt><dd>{formatTimestamp(entry.submittedAt)}</dd></div><div><dt>Gönderim türü</dt><dd>Kurgusal demo başvurusu</dd></div></dl>
     </section>
-    <nav className="case-section-nav no-print" aria-label="Başvuru bölümleri"><a href="#submitted-answers">Gönderilen yanıtlar</a><a href="#analysis-section">Yerel kontroller ve AI</a><a href="#human-review">İnsan değerlendirmesi</a></nav>
+    <nav className="case-section-nav no-print" aria-label="Başvuru bölümleri"><a href="#submitted-answers">Başvuru bilgileri</a><a href="#analysis-section">Başvuru incelemesi</a><a href="#human-review">İnsan değerlendirmesi</a></nav>
     <div className="case-detail-grid">
       <div className="case-main">
         <section id="submitted-answers" className="answers-panel" aria-labelledby="answers-title">
-          <div className="panel-title"><FileText className="size-5" /><h2 id="answers-title">Gönderilen başvuru yanıtları</h2></div>
+          <div className="panel-title"><FileText className="size-5" /><h2 id="answers-title">Başvuru bilgileri</h2></div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">Gönderim anındaki yanıtlar korunur. Gizlenen koşullu bilgiler bu başvuruya dahil değildir.</p>
           {submittedSections(entry).map((section, index) => <section className="answer-section" key={section.title}>
             <h3><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{section.title}</h3>
@@ -43,13 +42,12 @@ export function AdminDetail({ entry, onBack, onAnalyze, onNote, onDecision }: {
           <p className="rounded-lg bg-muted p-3 text-xs leading-6 text-muted-foreground">Beyan kutuları yüklenmiş veya doğrulanmış belge anlamına gelmez. Bu demoda belge yükleme yoktur.</p>
         </section>
         <section id="analysis-section" aria-labelledby="analysis-heading">
-          <div className="analysis-heading"><div><h2 id="analysis-heading">Yerel kontroller ve AI</h2><p>Hesaplanan kontroller ve gerekçeli ön değerlendirme.</p></div>
+          <div className="analysis-heading"><div><h2 id="analysis-heading">Başvuru incelemesi</h2></div>
             <Button className="no-print" onClick={onAnalyze} disabled={busy || entry.ai.status === "successful"}>{busy ? <LoaderCircle className="animate-spin" /> : <Sparkles />}{busy ? "AI değerlendiriyor…" : entry.ai.status === "failed" ? "AI değerlendirmesini yeniden dene" : entry.ai.status === "successful" ? "AI değerlendirmesi hazır" : "AI değerlendirmesi oluştur"}</Button>
           </div>
           <p className="no-print mb-4 text-xs leading-6 text-muted-foreground">Gönderim onayıyla yalnızca inceleme kriterleriyle ilgili yanıtlar OpenAI’a gönderilir. Kapsam dışı profil alanları, iç notlar ve insan kararı gönderilmez. API kullanım ücreti oluşabilir.</p>
-          <ReviewReport report={entry.local} stale={false} ai={reportAIState(entry.ai)} showActions={false} focusOnMount={false} showApplicationDetails={false} />
+          <AIObservations state={reportAIState(entry.ai)} application={entry.local.application} />
         </section>
-        <CriteriaScope input={caseAIRequest(entry)} />
       </div>
       <HumanReview entry={entry} onNote={onNote} onDecision={onDecision} />
     </div>

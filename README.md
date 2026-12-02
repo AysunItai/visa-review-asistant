@@ -29,7 +29,7 @@ npm start
 6. İç not ekleyin. **Onayla**, **Reddet** veya **Ek bilgi iste** seçin; red ve ek bilgi için kısa gerekçe gerekir. Kararı gözden geçirip ayrı düğmeyle onaylayın. AI hiçbir insan kararını seçmez veya uygulamaz.
 7. Başvuru sahibi görünümüne dönün: güncel demo durumu görünür, iç notlar ve AI bulguları görünmez. Yönetici kaydedilen kararı açık bir düzenleme eylemiyle değiştirebilir.
 
-Yönetici raporu panoya kopyalanabilir veya tarayıcıdan yazdırılabilir. Tam gönderilen yanıtlar, yerel kontroller, AI değerlendirmesi ve insan kararı ayrı bölümlerdir. PDF kaydı tarayıcının yazdırma seçeneğine bağlıdır.
+Yönetici raporu panoya kopyalanabilir veya tarayıcıdan yazdırılabilir. Tam gönderilen yanıtlar, yerel ve AI bulgularını birleştiren başvuru incelemesi ve insan kararı ayrı bölümlerdir. PDF kaydı tarayıcının yazdırma seçeneğine bağlıdır.
 
 ## Oturum modeli
 
@@ -62,7 +62,7 @@ Kod model adı varsaymaz veya değiştirmez. Yapılandırılan model Responses A
 
 Yönetici isteği mevcut **`POST /api/analyze`** üzerinden sunucudaki OpenAI SDK’sını kullanır. Uygulanabilir gönderilmiş yanıtlar sunucuda doğrulanır; sağlayıcıya yalnızca inceleme kriterlerinin açık alan listesiyle seçilen cevaplar gönderilir. Yaş, medeni durum, doğum ülkesi, eğitim, dil, mülk ve akraba alanları; başvuru referansı ve eski not alanı model girdisine girmez. Bu bilgiler yönetici başvuru görünümünde korunur. Gönderim zamanı onayı gereklidir. Gerçek AI çağrısı sağlayıcı ücreti doğurabilir. Başvuru içeriği veya anahtar günlüğe yazılmaz.
 
-## Doğukan’ın inceleme çerçevesi
+## İnceleme sözleşmesi ve sunum
 
 Tek yapılandırma: `src/lib/review-criteria.ts`, sürüm `dogukan-2`. Her kriterin sabit kimliği, izin verilen kanıt alanları, inceleme açıklaması ve ilgili yerel kuralları vardır. Bunlar vize şartları veya puan ağırlıkları değildir.
 
@@ -77,9 +77,9 @@ Tek yapılandırma: `src/lib/review-criteria.ts`, sürüm `dogukan-2`. Her krite
 
 Formun üçüncü adımında en fazla 2.000 karakterlik isteğe bağlı sigorta açıklaması bulunur. Eski isteklerde alanın olmaması boş değer olarak kabul edilir. Sigorta açıklaması yoksa kriter **Bilgi yetersiz** gösterir, dayanak üretmez ve genel kaygıyı artırmaz. Sigorta yokluğu da tek başına bulgu değildir. Kaynaklı ülke kriterleri hâlâ boştur; sigorta zorunluluğu veya teminat eşiği uygulanmaz.
 
-AI yanıtında altı kriterin her biri tam bir kez bulunur: **Tutarlı / Açıklama gerekli / Bilgi yetersiz / Uygulanamaz**, gönderilen cevaptan dayanak, gerekçe ve gerektiğinde netleştirme sorusu. Ek AI bulguları bir `criterionId` taşır. Genel sonuca etki, doğrulanmış yerel/AI bulgularından veya esas açıklamanın yetersizliğinden hesaplanıp tabloda gösterilir; model ayrıca bir puan vermez. Yerel bütçe/konaklama bulguları kriter tablosuna yansıtılır ve AI bulgusu olarak tekrar üretilmez.
+AI yanıtında altı kriterin her biri tam bir kez bulunur: **Tutarlı / Açıklama gerekli / Bilgi yetersiz / Uygulanamaz**, gönderilen cevaptan dayanak, gerekçe ve gerektiğinde netleştirme sorusu. Ek AI bulguları bir `criterionId` taşır. Genel sonuca etki, doğrulanmış yerel/AI bulgularından veya esas açıklamanın yetersizliğinden hesaplanıp sonuç bölümünde gösterilir; model ayrıca bir puan vermez. Yerel bütçe/konaklama bulguları ilgili inceleme ayrıntılarına yansıtılır ve AI bulgusu olarak tekrar üretilmez.
 
-Yönetici raporundaki **Önerilen kriterler ve kapsam** bölümü, AI çalıştırılmadan da önerileri, toplanan ilgili cevapları ve kullanım sınırlarını gösterir. Yaş, medeni durum, vatandaşlık/köken, çifte vatandaşlık, eğitim, dil, mülk ve akraba önerileri açıkça puanlama dışında tutulur. Vatandaşlık/çifte vatandaşlık toplanmıyor; doğum ülkesinden çıkarılmıyor. Önceki ret, kredi veya kısa çalışma süresi tek başına olumsuz; geçerli vize, nakit veya kamu çalışanı olmak tek başına olumlu değildir. Her iki tablo kopyalanan ve yazdırılan yönetici raporunda yer alır; başvuru sahibine gösterilmez.
+Yönetici görünümü ve kopyalanan/yazdırılan rapor; **Başvuru inceleme riski**, kısa sonuç açıklaması, kanıtlı bulgular ve netleştirme sorularını içerir. Başlangıçta kapalı **İnceleme ayrıntıları**, mevcut sözleşmeyi beş sunum başlığında gruplar: finansman, seyahat amacı, konaklama, bilgi tutarlılığı ve destekleyici kanıtlar. Bu gruplama altı dahili kriteri veya hesaplamayı değiştirmez. Ayrıntılar yazdırılırken açılır, ardından önceki açık/kapalı durumuna döner. Tek kısa kapsam notu gösterilir. Eski öneri tablosu, +/− kuralları ve çerçeve sürümü hiçbir ürün görünümüne veya dışa aktarılan rapora eklenmez. Tüm gönderilen yanıtlar **Başvuru bilgileri** bölümünde korunur; demografik özellikler puanlanmaz.
 
 Sunucu ve istemci; sürümü, eksik/tekrarlı kriterleri, uygulanabilirliği, kriterin izin verdiği alanları, alıntıların gerçek cevaplarla eşleşmesini, bulgu-kriter bağlantısını ve genel sonuç tutarlılığını doğrular. Kapsam dışı alanlar, başka kanıtlarla birlikte sunulsa da AI dayanağı olarak reddedilir. Yapısal doğrulama, modelin her yorumunun anlamsal doğruluğunu garanti etmez. Serbest metinde yeniden yazılan profil bilgileri otomatik olarak ayıklanmaz; modelin bunlardan avantaj/dezavantaj üretmesi talimatla yasaklanır ve insan incelemesi gerekir.
 
@@ -106,7 +106,7 @@ Kanonik sorun kimlikleri aynı konunun farklı başlıklarla çoğalmasını ön
 
 Sağlayıcı yanıtı yalnızca `criteriaVersion`, altı `criterionAssessments` satırı, en fazla 12 ek bulgu, en fazla 8 tutarlı nokta ve sınırlamalar içerir. API’nin döndürdüğü `assessment` uygulama tarafından üretilen düzey, ana gerekçeler, birleştirilmiş yerel/AI bulguları ve yetersiz esas kriterleri içerir. Sunucu ve istemci uydurma kanıtları, kapsam dışı profil alanlarını, yanlış kriter bağlantılarını ve dayanağı olmayan major iddialarını reddeder.
 
-Arayüzde **Başvuru inceleme riski** başlığının hemen altında düzey ve ana gerekçeler gösterilir. **Düzey nasıl hesaplandı?** bölümü kuralları açıklar. Deneysel rubriğin doğrulanmış vize ret olasılığı veya resmî uygunluk kararı olmadığı bir kez belirtilir. Nihai yönetici kararı ayrı kalır. Kopyalama/yazdırma aynı hesaplanmış sonucu içerir.
+Arayüzde **Başvuru inceleme riski** başlığının hemen altında düzey ve ana gerekçeler gösterilir. **İnceleme ayrıntıları** bölümü beş başlıktaki dayanak ve soruları gösterir. Deneysel rubriğin doğrulanmış vize ret olasılığı veya resmî uygunluk kararı olmadığı bir kez belirtilir. Nihai yönetici kararı ayrı kalır. Kopyalama/yazdırma aynı hesaplanmış sonucu içerir.
 
 Başvuru metni güvenilmeyen veridir. Kaynaklı ülke kriterleri ve doğrulanmış belge listeleri boştur; AI resmî şart, sigorta zorunluluğu, onay yüzdesi veya mali eşik uyduramaz. Serbest metindeki yorumların doğruluğu yalnızca şema ile garanti edilemez.
 
@@ -143,7 +143,7 @@ Tarayıcı testleri örnek doldurma → gönderim → yönetici → AI → simü
 
 ### Rubriğin doğrulanması — 2 Aralık 2026
 
-Node 22.21.0 ile lint, TypeScript kontrolü, **59 birim/entegrasyon testi** ve üretim derlemesi çalıştırıldı. Masaüstü ve 375 px mobil Chrome projelerinde **36 tarayıcı testi**; dört hesaplanmış düzeyi, bütçe/konaklama düzeltilince Orta → Düşük geçişini, eski gönderimin korunmasını, kriter tablosunu, sigortayı, hata/yeniden denemeyi, kopyalama/yazdırmayı ve yönetici kararının ayrı kalmasını kapsar.
+Node 22.21.0 ile lint, TypeScript kontrolü, **62 birim/entegrasyon testi** ve üretim derlemesi çalıştırıldı. Masaüstü ve 375 px mobil Chrome projelerinde **36 tarayıcı testi**; dört hesaplanmış düzeyi, bütçe/konaklama düzeltilince Orta → Düşük geçişini, eski gönderimin korunmasını, beş ayrıntı grubunu ve eski kapsam bölümünün tüm raporlardan kaldırılmasını, sigortayı, hata/yeniden denemeyi, kopyalama/yazdırmayı ve yönetici kararının ayrı kalmasını kapsar.
 
 Değişmezlik testi hem tutarlı hem de yerel bulgulu başvurularda yaş, medeni durum, doğum ülkesi ve diğer kapsam dışı profil alanlarını değiştirir: sağlayıcıya giden **tüm istek aynı kalır**, aynı taklit sağlayıcı yanıtı aynı genel sonuçla doğrulanır. Bu test gerçek modelin bağımsız çağrılarda deterministik olduğunu iddia etmez. Bütçe açığı ve çelişkili seyahat açıklamasının kriter/genel sonuç bağlantısı; ret, kredi, kısa çalışma, kamu, nakit ve sigorta yokluğunun tek başına puan üretmemesi ayrıca sınanır. Gerçek sağlayıcı çağrısı yapılmadı; testler sentetik yanıt kullanır.
 
