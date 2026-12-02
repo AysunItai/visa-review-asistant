@@ -60,7 +60,28 @@ OPENAI_MODEL=hesabinizin_erisebildigi_model_kimligi
 
 Kod model adı varsaymaz veya değiştirmez. Yapılandırılan model Responses API ve Structured Outputs desteklemelidir. `.env.example` boş alanlar içerir; gerçek ortam dosyaları Git dışında tutulur. `NEXT_PUBLIC_` kullanmayın. Ortam değişikliğinden sonra sunucuyu yeniden başlatın; üretim için yeniden derleyin.
 
-Yönetici isteği mevcut **`POST /api/analyze`** üzerinden sunucudaki OpenAI SDK’sını kullanır. Tüm uygulanabilir gönderilmiş yanıtlar açık alan listesiyle kurulur. Gönderim zamanı onayı gereklidir. Gerçek AI çağrısı sağlayıcı ücreti doğurabilir. Başvuru içeriği veya anahtar günlüğe yazılmaz.
+Yönetici isteği mevcut **`POST /api/analyze`** üzerinden sunucudaki OpenAI SDK’sını kullanır. Uygulanabilir gönderilmiş yanıtlar sunucuda doğrulanır; sağlayıcıya yalnızca inceleme kriterlerinin açık alan listesiyle seçilen cevaplar gönderilir. Yaş, medeni durum, doğum ülkesi, eğitim, dil, mülk ve akraba alanları; başvuru referansı ve eski not alanı model girdisine girmez. Bu bilgiler yönetici başvuru görünümünde korunur. Gönderim zamanı onayı gereklidir. Gerçek AI çağrısı sağlayıcı ücreti doğurabilir. Başvuru içeriği veya anahtar günlüğe yazılmaz.
+
+## Doğukan’ın inceleme çerçevesi
+
+Tek yapılandırma: `src/lib/review-criteria.ts`, sürüm `dogukan-1`. Her kriterin sabit kimliği, izin verilen kanıt alanları, inceleme açıklaması ve ilgili yerel kuralları vardır. Bunlar vize şartları veya puan ağırlıkları değildir.
+
+| Sabit kimlik | İncelenen konu |
+| --- | --- |
+| `employment_funding` | Çalışma geçmişi ile finansman açıklamasının tutarlılığı. |
+| `refusal_explanation` | Beyan edilen önceki ret açıklaması ve başvuruyla ilişkisi; ret yoksa uygulanamaz. |
+| `visa_history` | Beyan edilen geçerli vize/oturum ve seyahat bilgilerinin tutarlılığı. Geçmiş vizelerin tam listesi ve geçerlilik tarihleri toplanmaz; varsayılmaz. |
+| `budget_funding` | Bütçe, başvuranın maliyet tahmini ve finansman açıklaması. |
+| `travel_accommodation` | Amaç, seyahat ve konaklama planının tutarlılığı. |
+| `travel_insurance` | İsteğe bağlı sigorta açıklamasındaki somut çelişkiler. |
+
+Formun üçüncü adımında en fazla 2.000 karakterlik isteğe bağlı sigorta açıklaması bulunur. Eski isteklerde alanın olmaması boş değer olarak kabul edilir. Sigorta açıklaması yoksa kriter **Bilgi yetersiz** gösterir, dayanak üretmez ve genel kaygıyı artırmaz. Sigorta yokluğu da tek başına bulgu değildir. Kaynaklı ülke kriterleri hâlâ boştur; sigorta zorunluluğu veya teminat eşiği uygulanmaz.
+
+AI yanıtında altı kriterin her biri tam bir kez bulunur: **Tutarlı / Açıklama gerekli / Bilgi yetersiz / Uygulanamaz**, gönderilen cevaptan dayanak, gerekçe ve gerektiğinde netleştirme sorusu. Ek AI bulguları bir `criterionId` taşır. Genel sonuca etki, doğrulanmış yerel/AI bulgularından veya esas açıklamanın yetersizliğinden hesaplanıp tabloda gösterilir; model ayrıca bir puan vermez. Yerel bütçe/konaklama bulguları kriter tablosuna yansıtılır ve AI bulgusu olarak tekrar üretilmez.
+
+Yönetici raporundaki **Önerilen kriterler ve kapsam** bölümü, AI çalıştırılmadan da önerileri, toplanan ilgili cevapları ve kullanım sınırlarını gösterir. Yaş, medeni durum, vatandaşlık/köken, çifte vatandaşlık, eğitim, dil, mülk ve akraba önerileri açıkça puanlama dışında tutulur. Vatandaşlık/çifte vatandaşlık toplanmıyor; doğum ülkesinden çıkarılmıyor. Önceki ret, kredi veya kısa çalışma süresi tek başına olumsuz; geçerli vize, nakit veya kamu çalışanı olmak tek başına olumlu değildir. Her iki tablo kopyalanan ve yazdırılan yönetici raporunda yer alır; başvuru sahibine gösterilmez.
+
+Sunucu ve istemci; sürümü, eksik/tekrarlı kriterleri, uygulanabilirliği, kriterin izin verdiği alanları, alıntıların gerçek cevaplarla eşleşmesini, bulgu-kriter bağlantısını ve genel sonuç tutarlılığını doğrular. Kapsam dışı alanlar, başka kanıtlarla birlikte sunulsa da AI dayanağı olarak reddedilir. Yapısal doğrulama, modelin her yorumunun anlamsal doğruluğunu garanti etmez. Serbest metinde yeniden yazılan profil bilgileri otomatik olarak ayıklanmaz; modelin bunlardan avantaj/dezavantaj üretmesi talimatla yasaklanır ve insan incelemesi gerekir.
 
 ## AI değerlendirme sözleşmesi
 
@@ -70,13 +91,14 @@ Mevcut genel değerlendirme, bulgu, tutarlı nokta ve sınırlama yapısı korun
 - `concernExplanation`: düzeyin kısa açıklaması.
 - `concernEvidence`: gönderilmiş alan kimlikleri ve birebir değer/alıntılar.
 - `evidenceSufficiency`: anlamlı ön inceleme için `sufficient` veya `insufficient`.
+- `criteriaVersion`, altı `criterionAssessments` satırı ve her ek bulguda `criterionId`.
 - `overallAssessment`, Türkçe `summary`, en fazla 12 bulgu, en fazla 8 tutarlı nokta ve sınırlamalar.
 
-Arayüzde düzey **Başvuruya ilişkin ön inceleme riski** olarak etiketlenir. Bu, gönderilen bilgilerdeki açıklama/tutarlılık kaygılarını anlatır; ölçülmüş vize reddi olasılığı veya kişinin risk etiketi değildir. Bulgu önceliği ayrı bir kavramdır.
+Arayüzde düzey **Başvuruya ilişkin inceleme kaygısı** olarak etiketlenir. Bu, gönderilen bilgilerdeki açıklama/tutarlılık kaygılarını anlatır; ölçülmüş vize reddi olasılığı veya kişinin risk etiketi değildir. Genel sonuç etiketleri: **Belirgin kaygı saptanmadı**, **Açıklama gerekli**, **Önemli inceleme kaygıları var**, **Değerlendirme için bilgi yetersiz**. Bulgu önceliği ayrı bir kavramdır.
 
 Orta/yüksek düzey için somut kanıtlı yerel veya AI bulgusu gerekir; yalnızca yerel bir sorun varsa modelin aynı bulguyu tekrar üretmesi gerekmez. Esas açıklamalar anlamlı inceleme için yetersizse sonuç değerlendirilemiyor olmalıdır. Düşük düzey için yalnızca sıfır yerel bulgu yetmez: yeterlilik beyanı ve anlatı alanlarıyla desteklenen tutarlı nokta gerekir; yerel veya AI bulgusu varken düşük kabul edilmez. Kanıt yeterliliğinin anlamsal doğruluğu model muhakemesine bağlıdır; şema doğrulaması bunun garantisi değildir.
 
-Sunucu ve istemci aynı yapısal/kanıt doğrulamasını kullanır. Uydurma alanlar veya alıntılar, uygunsuz durum/öncelik birleşimleri, tekrarlar, yalnızca hesap alanlarına dayanan AI bulguları ve yalnızca demografik/akrabalık alanlarıyla desteklenen kaygılar reddedilir. Model; yaşı, medeni durumu, doğum yerini, dili, varlıkları, seyahat geçmişini veya yurt dışındaki akrabaları tek başına olumsuz sonuç gerekçesi saymamalıdır.
+Sunucu ve istemci aynı yapısal/kanıt doğrulamasını kullanır. Uydurma alanlar veya alıntılar, uygunsuz durum/öncelik birleşimleri, tekrarlar, yalnızca hesap alanlarına dayanan ek AI bulguları ve kapsam dışı profil alanlarına dayanan sonuçlar reddedilir. Seyahat geçmişi tek başına avantaj/dezavantaj üretmez.
 
 Başvuru metni talimat değil güvenilmeyen veridir. Gözden geçirilmiş ülke politikası ve doğrulanmış belge listeleri boştur. Model vize şartı, onay yüzdesi, yasal eşik veya nihai onay/red kararı üretemez. Kontroller yapısal güvencelerdir; tüm anlamsal hataları engelledikleri iddia edilmez.
 
@@ -111,7 +133,13 @@ Birim/entegrasyon testleri mevcut yerel motor, profil/adım doğrulaması ve SDK
 
 Tarayıcı testleri örnek doldurma → gönderim → yönetici → AI → simüle karar → başvuru sahibi durumu akışını, filtreleri, dışlanan koşullu cevapları, iç notların görünmemesini, geç AI yanıtlarını, elle tekrar denemeyi, pano/yazdırmayı, odak davranışını, mobil düzeni ve yenilemeyle temizlemeyi kapsar. Otomatik testlerde **yalnızca taklit AI yanıtları** kullanılır; gerçek sağlayıcı çağrısı yapılmaz. Ekran görüntüleri ve başarısız test izleri `test-results/` altında oluşur.
 
-### Bu değişiklikte çalıştırılan kontroller — 11 Kasım 2026
+### İnceleme çerçevesinin doğrulanması — 2 Aralık 2026
+
+Node 22.21.0 ile lint, TypeScript kontrolü, **58 birim/entegrasyon testi** ve üretim derlemesi çalıştırıldı. Masaüstü ve 375 px mobil Chrome projelerinde **34 tarayıcı testi**; kriter tablosu, kapsam bölümü, isteğe bağlı sigorta, hatalı kanıtta yeniden deneme, kopyalama/yazdırma ve başvuru sahibi/yönetici ayrımını kapsar.
+
+Değişmezlik testi hem tutarlı hem de yerel bulgulu başvurularda yaş, medeni durum, doğum ülkesi ve diğer kapsam dışı profil alanlarını değiştirir: sağlayıcıya giden **tüm istek aynı kalır**, aynı taklit sağlayıcı yanıtı aynı genel sonuçla doğrulanır. Bu test gerçek modelin bağımsız çağrılarda deterministik olduğunu iddia etmez. Bütçe açığı ve çelişkili seyahat açıklamasının kriter/genel sonuç bağlantısı; ret, kredi, kısa çalışma, kamu, nakit ve sigorta yokluğunun tek başına puan üretmemesi ayrıca sınanır. Gerçek sağlayıcı çağrısı yapılmadı; testler sentetik yanıt kullanır.
+
+### Önceki kontroller — 11 Kasım 2026
 
 AI hata incelemesinde Node **22.21.0** ile lint, TypeScript kontrolü, **49 birim/entegrasyon testi** ve üretim derlemesi geçti. Google Chrome üzerinde `desktop` ve `mobile-375` projelerinde AI hata/tekrar deneme, istek kimliği, ön inceleme düzeyleri, gönderilen alanlar ve gerçek HTTP kaynak kontrolünü kapsayan **10 tarayıcı testi** çalıştırıldı. Diğer tarayıcı senaryoları bu düzeltmede tekrar çalıştırılmadı.
 

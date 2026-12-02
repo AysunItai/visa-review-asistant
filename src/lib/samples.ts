@@ -54,6 +54,7 @@ export function getSample(key: SampleKey, today = todayDate()): Application {
       funding:
         "Seyahat giderlerini kendi birikimimden karşılamayı planlıyorum.",
       accommodation: "Tüm seyahat boyunca aynı otelde kalmayı planlıyorum.",
+      insurance: "",
       fictionalExcerpts: "Kurgusal otel özeti: Konaklama süresi 6 gecedir.",
     },
     declarations: {
@@ -109,6 +110,7 @@ export function getSample(key: SampleKey, today = todayDate()): Application {
         travelPurpose: "Turistik gezi planlıyorum.",
         funding: "",
         accommodation: "",
+        insurance: "",
         fictionalExcerpts: "",
       },
       declarations: {

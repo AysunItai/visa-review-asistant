@@ -7,7 +7,8 @@ import { CaseStatus } from "./case-status";
 import { ReviewReport } from "./review-report";
 import { HumanReview } from "./human-review";
 import { caseReportText, submittedSections } from "@/lib/case-report";
-import { reportAIState, formatTimestamp, type DemoCase, type DecisionInput } from "@/lib/demo-cases";
+import { reportAIState, formatTimestamp, caseAIRequest, type DemoCase, type DecisionInput } from "@/lib/demo-cases";
+import { CriteriaScope } from "./review-criteria";
 import { formatDate } from "@/lib/dates";
 
 export function AdminDetail({ entry, onBack, onAnalyze, onNote, onDecision }: {
@@ -45,9 +46,10 @@ export function AdminDetail({ entry, onBack, onAnalyze, onNote, onDecision }: {
           <div className="analysis-heading"><div><h2 id="analysis-heading">Yerel kontroller ve AI</h2><p>Hesaplanan kontroller ve gerekçeli ön değerlendirme.</p></div>
             <Button className="no-print" onClick={onAnalyze} disabled={busy || entry.ai.status === "successful"}>{busy ? <LoaderCircle className="animate-spin" /> : <Sparkles />}{busy ? "AI değerlendiriyor…" : entry.ai.status === "failed" ? "AI değerlendirmesini yeniden dene" : entry.ai.status === "successful" ? "AI değerlendirmesi hazır" : "AI değerlendirmesi oluştur"}</Button>
           </div>
-          <p className="no-print mb-4 text-xs leading-6 text-muted-foreground">Başvuru sahibinin gönderim onayıyla yalnızca bu başvurunun yanıtları OpenAI’a gönderilir. İç notlar ve insan kararı gönderilmez. API kullanım ücreti oluşabilir.</p>
+          <p className="no-print mb-4 text-xs leading-6 text-muted-foreground">Gönderim onayıyla yalnızca inceleme kriterleriyle ilgili yanıtlar OpenAI’a gönderilir. Kapsam dışı profil alanları, iç notlar ve insan kararı gönderilmez. API kullanım ücreti oluşabilir.</p>
           <ReviewReport report={entry.local} stale={false} ai={reportAIState(entry.ai)} showActions={false} focusOnMount={false} showApplicationDetails={false} />
         </section>
+        <CriteriaScope input={caseAIRequest(entry)} />
       </div>
       <HumanReview entry={entry} onNote={onNote} onDecision={onDecision} />
     </div>

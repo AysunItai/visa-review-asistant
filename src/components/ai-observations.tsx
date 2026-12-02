@@ -5,6 +5,7 @@ import {
   assessmentLimitations, orderedFindings, priorityLabels, type AIState, type AIFinding,
 } from "@/lib/ai-contract";
 import type { Application } from "@/lib/validation";
+import { CriteriaResults } from "./review-criteria";
 
 export function AIObservations({ state, application }: { state: AIState; application: Application }) {
   const sources = new Map(evidenceSources(toAIRequest(application)).map((source) => [source.fieldId, source]));
@@ -35,7 +36,7 @@ export function AIObservations({ state, application }: { state: AIState; applica
       </div>
       {result && <div className="mt-4 space-y-5">
         <div className="rounded-lg border bg-muted p-4">
-          <p className="text-sm font-medium text-muted-foreground">Başvuruya ilişkin ön inceleme riski</p>
+          <p className="text-sm font-medium text-muted-foreground">Başvuruya ilişkin inceleme kaygısı</p>
           <h4 className={`concern-level concern-${result.concernLevel}`}>{concernLabels[result.concernLevel]}</h4>
           <p className="mt-2 whitespace-pre-wrap text-sm leading-7">{result.concernExplanation}</p>
           {evidenceList(result.concernEvidence)}
@@ -44,6 +45,7 @@ export function AIObservations({ state, application }: { state: AIState; applica
           <p className="mt-2 whitespace-pre-wrap text-sm leading-7">{result.summary}</p>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">Bu durum başvurudaki bilgilerin incelemesini anlatır. Önemli bir sorun tespit edilmemesi vize uygunluğunu veya vize onayını doğrulamaz.</p>
         </div>
+        <CriteriaResults result={result} input={toAIRequest(application)} />
         <div>
           <h4 className="text-sm font-semibold">Açıklama gerektiren konular</h4>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">Yerel tarih ve bütçe kontrolleri yukarıdadır. Aşağıdakiler AI tarafından belirlenen ek konulardır. Öncelik, açıklama ihtiyacını belirtir.</p>

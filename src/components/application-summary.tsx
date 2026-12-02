@@ -26,6 +26,7 @@ export function ApplicationSummary({ application: a, onEdit }: {
       ["Finansman açıklaması", a.narratives.funding || "Belirtilmedi"],
       ["Konaklama", a.stays.length ? a.stays.map((stay) => `${stay.type}: ${formatDate(stay.checkIn)} – ${formatDate(stay.checkOut)}`).join("; ") : "Kayıt yok"],
       ["Konaklama açıklaması", a.narratives.accommodation || "Belirtilmedi"],
+      ["Seyahat sigortası açıklaması (isteğe bağlı)", a.narratives.insurance || "Bilgi verilmedi"],
       ["Beyanlar", (Object.keys(declarations) as (keyof typeof declarations)[]).map((key) => `${declarations[key]}: ${a.declarations[key] ? "İşaretli" : "İşaretlenmedi"}`).join("; ")],
     ],
   ];

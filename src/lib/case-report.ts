@@ -1,7 +1,8 @@
 import { profileLabels } from "./applicant-profile.ts";
 import { declarations } from "./validation.ts";
 import { reportText } from "./review.ts";
-import { aiReportText } from "./ai-contract.ts";
+import { aiReportText, evidenceSources } from "./ai-contract.ts";
+import { proposedScope, REVIEW_FRAMEWORK_VERSION } from "./review-criteria.ts";
 import { caseAIRequest, reportAIState, statusLabels, formatTimestamp, type DemoCase } from "./demo-cases.ts";
 
 export interface AnswerEntry { id: string; label: string; value: string }
@@ -27,6 +28,7 @@ export function submittedSections(entry: DemoCase): AnswerSection[] {
       ...a.stays.flatMap((stay, i) => [field(`stays.${i}.type`, `Konaklama ${i + 1} · Tür`, stay.type), field(`stays.${i}.checkIn`, `Konaklama ${i + 1} · Giriş`, stay.checkIn), field(`stays.${i}.checkOut`, `Konaklama ${i + 1} · Çıkış`, stay.checkOut)]),
       ...(!a.stays.length ? [field("stays", "Konaklama kayıtları", "Kayıt yok · Aynı gün dönüş")] : []),
       field("narratives.accommodation", "Konaklama açıklaması", a.narratives.accommodation),
+      field("narratives.insurance", "Seyahat sigortası açıklaması (isteğe bağlı)", a.narratives.insurance || "Bilgi verilmedi"),
       ...Object.entries(a.declarations).map(([key, value]) => field(`declarations.${key}`, declarations[key as keyof typeof declarations], value ? "Evet" : "Hayır")),
       ...(a.narratives.fictionalExcerpts ? [field("narratives.fictionalExcerpts", "Kurgusal belge alıntıları (doğrulanmış belge değildir)", a.narratives.fictionalExcerpts)] : []),
       ...(a.notes ? [field("notes", "Önceki formdan gelen not", a.notes)] : []),
@@ -43,6 +45,12 @@ export function caseReportText(entry: DemoCase): string {
     ...submittedSections(entry).flatMap((section) => ["", section.title, ...section.entries.map((item) => `${item.label}: ${item.value}`)]),
     "", "YEREL KONTROLLER", reportText(entry.local),
     "", "AI ÖN DEĞERLENDİRMESİ", aiReportText(reportAIState(entry.ai), caseAIRequest(entry)),
+    "", `ÖNERİLEN KRİTERLER VE KAPSAM · ${REVIEW_FRAMEWORK_VERSION}`,
+    ...proposedScope(evidenceSources(caseAIRequest(entry))).flatMap((item) => [
+      `${item.proposal} [${item.id}]`,
+      item.answers.length ? item.answers.map((answer) => `${answer.label}: ${answer.value}`).join("; ") : "İlgili bilgi toplanmıyor veya bu başvuruda verilmedi.",
+      item.usage,
+    ]),
     "", "İNSAN DEĞERLENDİRMESİ — SİMÜLE KARAR",
     `İç inceleme notu: ${entry.reviewerNote || "Not eklenmedi."}`,
     ...(entry.decision ? [`Karar: ${statusLabels[entry.status]}`, `Gerekçe: ${entry.decision.reason || "Belirtilmedi."}`, `Karar tarihi: ${formatTimestamp(entry.decision.decidedAt)}`] : ["Henüz karar kaydedilmedi."]),

@@ -160,7 +160,7 @@ export function ApplicationForm({ onSubmitApplication, active }: {
     return (
       <FormField id={path} label={field.label} error={error(path)}
         hint="Gönderim onayınızla yönetici bu açıklamayı OpenAI üzerinden analiz edebilir. Yalnızca kurgusal bilgiler kullanın.">
-        <textarea required {...register(path)} {...accessible(path, true)} rows={3} maxLength={field.limit}
+        <textarea required={key !== "insurance"} {...register(path)} {...accessible(path, key !== "insurance")} rows={3} maxLength={field.limit}
           className="field-control min-h-24 resize-y py-3" />
       </FormField>
     );
@@ -492,6 +492,10 @@ export function ApplicationForm({ onSubmitApplication, active }: {
           </p>
         </Section>
         <div className="px-4 pb-6 sm:px-6">{narrative("accommodation")}</div>
+        <div className="px-4 pb-6 sm:px-6">
+          {narrative("insurance")}
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">Varsa sigorta planınızı veya kapsam tarihlerini açıklayabilirsiniz. Boş bırakmak ya da sigortanızın olmaması tek başına olumsuz değerlendirilmez. Belge yüklenmez veya doğrulanmaz.</p>
+        </div>
         <Section title="Belge durumu" icon={<FileCheck2 />}>
           <p className="text-sm leading-5 text-muted-foreground">
             Devam etmek için tüm beyanlar zorunludur. Yalnızca başvuru sahibinin verdiği bilgileri işaretleyin; eksik bilgileri önce tamamlayın.
@@ -530,9 +534,10 @@ export function ApplicationForm({ onSubmitApplication, active }: {
         {summary && <ApplicationSummary application={summary} onEdit={(next) => focusStep(next)} />}
         <Section title="Gönderim onayı" icon={<FileCheck2 />}>
           <div className="rounded-lg border bg-muted p-4 text-sm leading-6">
-            Başvurunuz bu oturumdaki yönetici çalışma alanına iletilir. Yönetici, uygulanabilir
-            tüm yanıtlarınızı (kişisel profil, seyahat, finansman, konaklama ve açıklamalar)
-            ön inceleme için OpenAI üzerinden analiz edebilir. Gizlenen koşullu yanıtlar gönderilmez.
+            Başvurunuz bu oturumdaki yönetici çalışma alanına iletilir. Yönetici, çalışma ve vize geçmişi,
+            seyahat, finansman, konaklama ve varsa sigorta açıklamalarınızı OpenAI üzerinden analiz edebilir.
+            Yaş, medeni durum, doğum ülkesi, eğitim, dil, mülk ve akraba alanları AI incelemesine dahil edilmez.
+            Gizlenen koşullu yanıtlar gönderilmez.
             Yalnızca kurgusal bilgi kullanın; kimlik numarası veya iletişim bilgisi girmeyin.
           </div>
           <label className="choice-label flex items-start gap-3 text-sm leading-6">

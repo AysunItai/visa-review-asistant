@@ -58,7 +58,7 @@ test("duplicate AI clicks send once and a late result belongs only to the origin
 });
 
 test("AI presents all concern levels separately from clarification priority and human decision", async ({ page }) => {
-  const finding = { category: "Belirsizlik" as const, priority: "low" as const, title: "Gezi planını ayrıntılandırın", explanation: "Ziyaret planının ayrıntıları açıklanabilir.", evidence: [{ fieldId: "narratives.travelPurpose", value: "Müzeleri" }], clarificationQuestion: "Hangi müzeleri ziyaret edeceksiniz?" };
+  const finding = { criterionId: "travel_accommodation" as const, category: "Belirsizlik" as const, priority: "low" as const, title: "Gezi planını ayrıntılandırın", explanation: "Ziyaret planının ayrıntıları açıklanabilir.", evidence: [{ fieldId: "narratives.travelPurpose", value: "Müzeleri" }], clarificationQuestion: "Hangi müzeleri ziyaret edeceksiniz?" };
   for (const [level, label] of [["low", "Düşük"], ["medium", "Orta"], ["high", "Yüksek"], ["unable_to_assess", "Değerlendirilemiyor"]] as const) {
     await page.unrouteAll();
     const result: AIOutput = assessmentFixture({ concernLevel: level, evidenceSufficiency: level === "unable_to_assess" ? "insufficient" : "sufficient", overallAssessment: level === "low" ? "no_material_concern_identified" : level === "unable_to_assess" ? "insufficient_information" : "clarification_required", findings: ["medium", "high"].includes(level) ? [finding] : [] });

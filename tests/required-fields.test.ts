@@ -61,3 +61,17 @@ test("whitespace-only required text fails and inactive answers stay optional", (
     assert.equal(parsed.profile[key], "", key);
   for (let step = 0; step < 4; step++) assert.ok(validateStep(application, step).success);
 });
+
+test("insurance remains optional and legacy-compatible with step-level length validation", () => {
+  const application = completeApplication();
+  const legacyNarratives = { ...application.narratives };
+  Reflect.deleteProperty(legacyNarratives, "insurance");
+  assert.equal(applicationSchema.parse({ ...application, narratives: legacyNarratives }).narratives.insurance, "");
+  application.narratives.insurance = "   ";
+  assert.equal(applicationSchema.parse(application).narratives.insurance, "");
+  assert.equal(validateStep(application, 2).success, true);
+  application.narratives.insurance = "x".repeat(2001);
+  assert.equal(applicationSchema.safeParse(application).success, false);
+  assert.equal(validateStep(application, 2).success, false);
+  assert.equal(stepForField("narratives.insurance"), 2);
+});

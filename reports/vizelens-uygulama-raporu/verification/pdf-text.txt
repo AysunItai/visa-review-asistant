@@ -1,0 +1,460 @@
+UYGULAMA GELİŞTİRME RAPORU
+
+
+
+
+VizeLens
+Yapay Zekâ Destekli Vize Başvurusu Ön
+Değerlendirme Uygulaması
+Başvuru bilgilerini toplama, gerekçeli ön inceleme ve insan tarafından verilen demo kararını
+tek akışta birleştiren bir web prototipi.
+
+
+
+
+   Şekil 1. Güncel uygulamanın başvuru sahibini karşılayan ana sayfası.
+
+
+
+
+İncelenen sürüm: 0.1.0                                                                             11 Kasım 2026
+
+Rapor; mevcut kaynak kod, yapılandırma, bu görevde çalıştırılan testler ve kurgusal bir başvuruyla gözlenen ekran
+akışı temelinde hazırlanmıştır.
+
+
+
+
+VizeLens · Üniversite sunumu için uygulama raporu                                                              1 / 10
+VIZELENS                                                                                      Amaç, kapsam ve teknoloji
+
+
+
+
+1. Projenin amacı ve kapsamı
+VizeLens, vize başvurusunda verilen bilgileri düzenli biçimde toplamak ve açıklama gerektiren
+noktaları inceleyen kişiye göstermek amacıyla geliştirilmiştir. Dağınık yanıtlar, eksik konaklama
+planları veya birbirini desteklemeyen açıklamalar, değerlendirmeyi zorlaştırabilir. Uygulama bu
+bilgileri okunabilir bir başvuru kaydında bir araya getirir.
+
+Başvuru sahibi dört adımlı formu doldurur, yanıtlarını kontrol eder ve gönderir. Yönetici gönderilen
+yanıtları inceler, isterse yapay zekâdan ön değerlendirme alır ve simüle bir karar kaydeder. Bu iki
+görünüm, ders gösteriminde aynı tarayıcı sekmesinden kullanılır.
+
+Yapay zekâ, açıklamaları ve olası tutarsızlıkları gerekçeleriyle görünür kılan bir yardımcıdır. Son
+değerlendirmeyi insan yapar. Prototip resmî başvuru göndermez, vize vermez ve kabul ya da ret
+sonucunu hesaplamaz.
+
+
+2. Kullanılan teknolojiler
+
+  Teknoloji / ortam                       Projede kullanım amacı
+
+  TypeScript 5.9.3                        Veri türlerini tanımlayarak form, başvuru kaydı ve AI yanıtı arasındaki
+                                          uyumu geliştirme sırasında denetler.
+
+  Next.js 16.2.12                         Ekranları ve etkileşimleri oluşturur. Next.js ayrıca OpenAI ile iletişim
+  React 19.2.4                            kuran sunucu tarafı API işlemini barındırır.
+
+  Tailwind CSS 4.3.3                      Lacivert ve açık gri tasarımı, ekran boyutuna uyarlanan yerleşimleri
+  Lucide simgeleri                        ve anlaşılır simgeleri sağlar.
+
+  React Hook Form                         Form yanıtlarını yönetir; zorunlu alanları, koşullu soruları ve alınan
+  Zod                                     verilerin beklenen yapıda olmasını denetler.
+
+  Geliştirme ortamı                       Bu inceleme macOS ve Node.js 22.21.0 üzerinde yapıldı. npm,
+                                          bağımlılıkları ve çalıştırma komutlarını yönetir.
+
+  Vercel                                  Paylaşılan yayın bağlantısı erişilebilir durumdadır. Yayındaki sürümün
+                                          tüm yapılandırması bu incelemede doğrulanmadı.
+
+  OpenAI API                              Hazır modeli kullanarak gerekçeli ön değerlendirme üretir. Yerel
+  GPT-5.6 Terra                           model ayarı gpt-5.6-terra olarak doğrulandı.
+
+
+API, uygulamaların birbirleriyle veri alışverişi yapmasını sağlayan arayüzdür. Kod editörü veya ayrı bir tasarım
+programı doğrulanmadığından bunlara ilişkin bir araç adı belirtilmemiştir.
+
+
+
+
+Mevcut kod ve yerel yapılandırma esas alınmıştır.                                                                  2 / 10
+VIZELENS                                                                                   Veriler ve yapay zekâ yaklaşımı
+
+
+
+
+3. Veriler ve yapay zekâ yaklaşımı
+Uygulama kurgusal başvuru beyanlarıyla çalışır. Tam ad yerine başvuru referansı kullanılır; kimlik
+numarası veya iletişim bilgisi girilmemesi istenir.
+
+
+  Bilgi grubu                                Toplanan başlıca bilgiler
+
+  Başvuru ve seyahat                         Referans, gidilecek ülke, seyahat amacı, gidiş–dönüş tarihleri ve
+                                             seyahatin açıklaması.
+
+  Kişisel profil ve geçmiş                   Meslek ve çalışma bilgileri, eğitim, yaş, medeni durum, doğum ülkesi;
+                                             seyahat, vize/oturum, ret, dil ve yakınlara ilişkin yanıtlar.
+
+  Finansman ve konaklama                     Para birimi, bütçe, tahmini maliyet, ödeme yöntemleri, varlık
+                                             beyanları; konaklama türleri, tarihleri ve ilgili açıklamalar.
+
+  Beyanlar ve onay                           Kimlik/pasaport, seyahat, bütçe ve konaklama bilgilerinin beyan
+                                             edildiğini belirten kutular; OpenAI ile ön inceleme bilgilendirmesinin
+                                             kabulü.
+
+
+
+Koşullu bilgiler ve örnek başvurular
+Önceki yanıta göre gerekli hâle gelen sorular gösterilir. Örneğin vize reddi bildiren kişiden ülke ve
+açıklama istenir. “Hayır” yanıtıyla gizlenen ayrıntılar, gönderilen başvuruya ve AI isteğine dahil
+edilmez. Böylece uygulanmayan bilgiler incelemeyi etkilemez.
+
+Demo yardımcısındaki tutarlı, eksik veya çelişkili başvurular, uygulamayı göstermek için
+hazırlanmıştır. Bunlar model eğitimi için kullanılan bir veri seti değildir.
+
+
+Hazır modelin kullanılması
+Yeni bir model eğitilmemiştir. Yönetici inceleme başlattığında hazır OpenAI modeline uygulanabilir
+yanıtlar, yerel kontroller ve değerlendirme sınırları gönderilir. İç not ve insan kararı gönderilmez.
+
+Haricî eğitim verisi, incelenmiş ülke mevzuatı veya resmî vize kriteri deposu kullanılmaz. Ülke seçimi,
+ülkeye özgü uygunluk kontrolü yapıldığı anlamına gelmez.
+
+
+   Beyan, doğrulanmış belge değildir. Kutuların işaretlenmesi belge yükleme veya belge
+   gerçekliğinin kontrolü anlamına gelmez. Mevcut uygulamada belge yükleme ve otomatik belge
+   okuma bulunmaz.
+
+
+Gönderimden önce, yanıtların yönetici tarafından OpenAI üzerinden analiz edilebileceği açıklanır ve
+kabul kutusu istenir. Bu onay zorunludur; başvuru kaydı ise AI hizmetinin çalışmasına bağlı değildir.
+
+
+Yalnızca kurgusal bilgilerle gösterim yapılmıştır.                                                                    3 / 10
+VIZELENS                                                                                  Sistem mimarisi ve değerlendirme
+
+
+
+
+4. Genel sistem mimarisi
+Arayüz; formu, başvuru listesini, inceleme ekranını ve karar işlemlerini yönetir. Başvuru kaydı
+tarayıcıdaki React belleğinde tutulur. OpenAI çağrısı ise aynı Next.js uygulamasının /api/analyze
+sunucu uç noktası üzerinden yapılır. Ayrı bir backend hizmeti yoktur; ancak sunucu tarafında çalışan
+bir API katmanı vardır.
+
+
+
+       Başvuru sahibi                                  Dört adımlı form                          Oturum kaydı
+          Kurgusal bilgiler                           Kontrol ve gönderim onayı            Doğrulanmış yanıt kopyası
+
+
+
+
+       Yönetici kararı                          AI ön değerlendirmesi                     Yönetici incelemesi
+                                                            İsteğe bağlı
+   Simüle durum güncellemesi                                                                Yanıtlar + yerel kontroller
+                                                       Next.js API ↔ OpenAI
+
+
+
+
+                                       AI kullanılmadan da insan kararı kaydedilebilir.
+
+                       Karar ve durum, aynı oturum kaydında tutulur ve ilgili görünümlere yansır.
+
+Şema 1. Gerçek uygulama akışı. AI incelemesi isteğe bağlıdır; insan kararını otomatik üretmez.
+
+
+İki ayrı inceleme yöntemi
+Yerel kontroller, uygulamanın belirlenmiş hesaplama kurallarıdır. Seyahat süresini, konaklamanın
+kaç geceyi kapsadığını, çakışmaları ve seyahat dışındaki konaklamaları inceler. Bütçeyi yalnızca
+başvuru sahibinin kendi maliyet tahminiyle karşılaştırır; resmî bir parasal eşik kullanmaz.
+
+AI değerlendirmesi; düşük, orta, yüksek veya değerlendirilemiyor düzeyi; kısa gerekçe; dayanaklı
+bulgular; tutarlı noktalar; açıklama soruları ve sınırlılıklar üretir. “Başvuruya ilişkin ön inceleme riski”,
+başvurudaki inceleme ihtiyacını anlatır; doğrulanmış bir vize ret olasılığı değildir. Bulgunun açıklama
+önceliği de bu genel düzeyden ayrıdır.
+
+
+Doğrulama ve veri sınırı
+Sunucu girdiyi ve AI yanıtının yapısını denetler. Yanıttaki dayanakların gönderilen alan ve değerlerle
+eşleşmesi aranır. Orta/yüksek düzey somut bulgu gerektirir; esas bilgi yetersizse değerlendirilemiyor
+sonucu beklenir. Yerel sorun bulunmaması tek başına düşük düzey için yeterli sayılmaz.
+
+API anahtarı sunucuda kalır. Başvuru metni, modelin izleyeceği talimat olarak kabul edilmez. Hatalı
+veya doğrulanamayan yanıt gösterilmez; başvuru korunur ve yönetici yeniden deneyebilir. Bu
+kontroller, her anlamsal hatanın engelleneceği garantisini vermez.
+
+
+
+Arayüz, sunucu API’si ve modelin görevleri ayrıdır.                                                                   4 / 10
+VIZELENS                                                                                          Başvuru sahibi deneyimi
+
+
+
+
+5. Başvuru sahibi ekranları
+Ana sayfadaki “Başvuruya başla” düğmesi kullanıcıyı forma götürür. Örnek yükleme, denemeyi
+kolaylaştıran ve açıkça demo olarak işaretlenmiş bir yardımcıdır.
+
+
+
+
+Şekil 2. Başvuru ve seyahat adımının ilgili bölümü. Adım göstergesi ve zorunlu alanlar görünür durumdadır.
+
+ 1    Başvuru ve seyahat: Referans, ülke, amaç, tarihler ve seyahat açıklaması girilir.
+
+ 2    Kişisel bilgiler ve seyahat geçmişi: Profil ve önceki yanıta göre açılan ayrıntılar tamamlanır.
+
+ 3    Finansman, konaklama ve belgeler: Bütçe, konaklama kayıtları, açıklamalar ve beyanlar
+      girilir.
+
+ 4    Kontrol ve gönderim: Özet incelenir; ilgili adıma dönülerek yanıtlar düzenlenebilir.
+      Bilgilendirme kabul edilerek başvuru gönderilir.
+
+Zorunlu bir alan eksikse veya tarih hatalıysa kullanıcı ilgili alana yönlendirilir. Son gönderimde bütün
+uygulanabilir yanıtlar yeniden doğrulanır. Tekrarlanan tıklamalar aynı gönderimi çoğaltmaz.
+
+Gönderimden sonra referans ve durum gösterilir. Başvuru sahibi AI bulgularını, yönetici notunu ve
+karar gerekçesini görmez; kendi başvurusunun güncel demo durumunu takip eder.
+
+
+
+Başvuru gönderimi AI hizmetinden bağımsızdır.                                                                       5 / 10
+VIZELENS                                                                                            Yönetici çalışma alanı
+
+
+
+
+6. Yönetici ekranları
+“Yönetici girişi” bir demo rol geçişidir; parola veya gerçek kimlik doğrulaması yoktur. Başvurular
+aynı oturumda korunur.
+
+
+
+
+            Şekil 3. Dar ekran listesi, aynı kurgusal örnekle ayrı bir gösterimde kaydedilmiştir.
+
+
+Listeden tam başvuruya
+Yönetici özet sayıları görür; referans araması ve durum filtresi kullanır. Geniş ekranda tablo, dar
+ekranda kart düzeni vardır. “Kurgusal başvuruları yükle” işlemi üç demo kayıt oluşturur.
+
+“İncele”; profil, açıklamalar, finansman, her konaklama kaydı ve belge beyanlarının gönderim
+anındaki tam kopyasını açar. Bekleyen başvuru “İnceleniyor” durumuna geçer.
+
+İnceleme ve kayıt işlemleri
+Yerel kontroller hazırdır; AI yönetici isteğiyle çalışır. Aynı kayıtta eşzamanlı istek engellenir; geç yanıt
+başka başvuruya bağlanmaz. İç inceleme notu oturumda tutulur.
+
+Kopyalanan veya yazdırılan yönetici raporunda yanıtlar, yerel kontroller, AI sonucu ve insan kararı
+ayrı bölümlerdir. PDF kaydı tarayıcının yazdırma özelliğiyle yapılır.
+
+
+Rol seçimi, gerçek yetkilendirme yerine geçmez.                                                                     6 / 10
+VIZELENS                                                                                      Kurgusal başvurunun incelenmesi
+
+
+
+
+7. Örnek bir başvurunun incelenmesi
+Bu bölümdeki ÖRNEK-001 tamamen kurgusaldır. Uygulamanın “Konaklama süresi uyuşmayan
+başvuru” örneği yüklenmiş, dört adım tamamlanmış ve gönderim onayı verilmiştir.
+
+
+  Başvuru bilgisi                            Gözlenen değer
+
+  Ülke ve amaç                               Almanya · Turizm; müzeleri ve şehir merkezini gezme açıklaması.
+
+  Seyahat / konaklama                        11–21 Aralık 2026: 10 gece. Otel kaydı 11–17 Aralık: 6 gece.
+
+  Finansman                                  Kendi birikimi; nakit ve kredi kartı. Bütçe 1.800 EUR, tahmini maliyet
+                                             2.400 EUR.
+
+
+
+Yerel kontrollerin sonucu
+İki açıklama ihtiyacı bulundu: 4 gecelik konaklama boşluğu ve 600 EUR bütçe farkı. Bu sonuçlar
+girilen tarihlerden ve tutarlardan hesaplandı. Kullanılan karşılaştırma resmî bir vize şartı değildir.
+
+
+Gerçekten gözlenen AI yanıtı
+11 Kasım 2026 tarihinde, yerel sunucunun mevcut model ayarıyla bir canlı OpenAI çağrısı yapıldı.
+Yanıt başarılı oldu ve uygulamanın doğrulamasından geçti. Genel düzey “Orta”, inceleme durumu
+“Açıklama gerekiyor” olarak gösterildi.
+
+
+
+
+Şekil 4. Canlı yanıttaki düzey ve gerekçe bölümü. Bu görsel temsili veya taklit AI çıktısı değildir.
+
+
+
+   “Bu iki konu, seyahat planı ve finansmanın netleştirilmesini gerektirir.”
+
+
+Model bu gerekçeyi gidiş–dönüş tarihleri, otel giriş–çıkış tarihleri ve iki bütçe tutarıyla destekledi.
+Yerel kontrolleri tekrar eden ek AI bulgusu üretmedi. Turizm seçimi ile müze gezisi açıklamasını tutarlı
+buldu; finansmanın kişinin kendi birikimi olarak açıklandığını belirtti.
+
+“Orta” düzeyi açıklama ihtiyacını anlatır; kişinin güvenilirliğini veya hesaplanmış ret olasılığını ölçmez.
+Aynı örnekte daha sonra farklı bir model anlatımı oluşabilir.
+
+
+
+Canlı AI gözlemi, otomatik testlerdeki taklit yanıtlardan ayrıdır.                                                      7 / 10
+VIZELENS                                                                             İnsan kararı ve başvuruya yansıması
+
+
+
+
+7.1. İnsan kararı ve durum güncellemesi
+Yönetici Onayla, Reddet veya Ek bilgi iste seçeneklerinden birini kendisi seçer. Ret ve ek bilgi için
+kısa bir gerekçe zorunludur. Seçim ve gerekçe önce gözden geçirilir; ayrı bir onay düğmesiyle
+kaydedilir. AI bu seçeneklerden hiçbirini kendiliğinden seçmez.
+
+Örnekte “Ek bilgi iste” seçildi. Kalan 4 gece için konaklama planı ve 600 EUR farkın nasıl
+karşılanacağı soruldu. Bu gerekçe yönetici tarafından yazıldı; AI çıktısının yerine geçen otomatik bir
+karar değildir.
+
+
+
+
+Şekil 5. Gerekçe ve zaman damgasıyla kaydedilen simüle insan kararı.
+
+Karar, AI sonucundan ayrı bir kayıt alanında tutulur. Başvuru listesinde ve başvuru sahibi
+görünümünde durum “Ek bilgi gerekli” olur. Yönetici daha sonra “Demo kararını düzenle” işlemiyle
+kararını değiştirebilir; tam bir karar geçmişi tutulmaz.
+
+
+
+
+Şekil 6. Gönderim onay ekranındaki güncel durum kartı. İç not, AI bulguları ve karar gerekçesi bu görünümde yer almaz.
+
+
+   Bu işlem bir elçiliğe gönderim yapmaz veya vize vermez. “Ek bilgi gerekli” durumu kaydedilir;
+   başvuru sahibinden ek bilgi toplama ve yeniden gönderim akışı henüz uygulanmamıştır.
+
+
+
+
+Son değerlendirme insana aittir; karar yalnızca demoda geçerlidir.                                                  8 / 10
+VIZELENS                                                                                        Kurulum, çalıştırma ve testler
+
+
+
+
+8. Kurulum, çalıştırma ve testler
+ 1       Node.js: Proje en az 22.13.0 ister; sürüm dosyası Node 22’yi seçer. Bu incelemede 22.21.0
+         kullanıldı. nvm kuruluysa nvm use çalıştırılır.
+
+ 2       Bağımlılıklar: Proje klasöründe npm ci çalıştırılır. Bu komut, kilit dosyasındaki sürümlerle
+         bağımlılıkları kurar. Raporda mevcut kurulum kullanıldı; bağımlılıklar yeniden kurulmadı.
+
+ 3       AI ayarları: Yerel .env.local dosyasında OPENAI_API_KEY ve OPENAI_MODEL tanımlanır.
+         Anahtar gizlidir; rapora eklenmemiştir. Modelin mevcut yerel değeri gpt-5.6-terra olarak
+         doğrulandı.
+
+ 4       Başlatma: npm run dev sonrasında uygulama normalde http://localhost:3000 adresinden açılır.
+         Üretim için önce npm run build , ardından npm run start kullanılır.
+
+Yayın bağlantısı: https://visa-review-asistant.vercel.app/
+Bu görevde HTTP 200 yanıtı ve güncel ana sayfa başlığı görüldü. Vercel ortam değişkenlerine
+erişilmedi; canlı yayında uçtan uca AI testi yapılmadı.
+
+
+Bu görevde yeniden çalıştırılan kontroller
+
+  Kontrol                            Ne incelendi?                                                    Sonuç
+
+  Lint                               Kod yazım kuralları ve statik uyarılar.                          Geçti
+
+
+  TypeScript                         Veri türleri ve bileşenler arası uyum.                           Geçti
+
+
+  Birim / entegrasyon                Yerel kurallar, doğrulama, kayıt, AI sözleşmesi ve karar         49 test geçti
+                                     işlemleri.
+
+
+  Üretim derlemesi                   Uygulamanın üretim paketinin oluşturulması.                      Geçti
+
+
+  Tarayıcı testleri                  Başvuru–yönetici akışı ve AI senaryoları; masaüstü ve            16 test geçti
+                                     375 px mobil görünüm.
+
+
+  Canlı yerel gösterim               Kurgusal gönderim → gerçek AI → ek bilgi kararı →                Başarılı
+                                     güncel başvuru durumu.
+
+
+Kontrol komutları: npm run lint , npm run typecheck , npm test ve npm run build . Playwright ile
+başvuru/yönetici ve AI test dosyaları, masaüstü ve mobil projelerinde çalıştırıldı. Diğer tarayıcı test grupları bu
+görevde tekrar çalıştırılmadı.
+
+Otomatik testlerde AI yanıtları taklit edilmiştir. Bunlardan ayrı olarak ekran kaydı sırasında bir
+gerçek sağlayıcı çağrısı yapıldı. Yukarıdaki sayılar önceki README kayıtlarından alınmadı; bu
+rapor hazırlanırken elde edilen sonuçlardır.
+
+
+
+Testler, tüm gerçek kullanım koşullarının garantisi değildir.                                                           9 / 10
+VIZELENS                                                                                   Sonuç, sınırlılıklar ve kaynaklar
+
+
+
+
+9. Sonuç ve sonraki adımlar
+VizeLens; dört adımlı kurgusal başvuruyu, yönetici incelemesini, yerel kontrolleri, isteğe bağlı AI
+değerlendirmesini ve insan kararının kaydını gösterebilmektedir. Başvuru sahibi ve yönetici için farklı
+içerikler sunulur.
+
+Gözlenen akış, prototipin eğitim amacını destekler; resmî vize kararlarında kullanılmaya hazır
+olduğunu göstermez.
+
+
+Mevcut sınırlılıklar
+   Kalıcı kayıt yoktur. Başvurular, notlar, AI sonuçları ve kararlar aynı sekmenin belleğinde tutulur;
+   yenilemede veya kapatmada silinir. Farklı sekme ve cihazlar arasında paylaşılmaz.
+
+   Gerçek giriş ve yetkilendirme yoktur. Yönetici bağlantısı güvenlik sınırı değildir. Veritabanı, tam
+   karar geçmişi ve başvuru sahibinin ek bilgi gönderme akışı bulunmaz.
+
+   Mevzuat ve belge sınırı vardır. Resmî ülke kriterleri, belge doğrulaması ve belge okuma yoktur.
+   Beyanlardan resmî uygunluk sonucu çıkarılamaz.
+
+   AI hatasız değildir. Zaman aşımı, hizmet hatası veya doğrulama başarısızlığı oluşabilir. Yapısal
+   kontroller her anlamsal yanlışı yakalayamaz; insan incelemesi gereklidir.
+
+Oturumda silinme, uygulamanın kendi kayıtları için geçerlidir. AI isteği dış hizmete gönderilir; uygulamadaki
+saklamama ayarı, sağlayıcının bütün veri işleme koşulları hakkında bir garanti değildir.
+
+
+Gerçekçi geliştirme adımları
+Bir sonraki aşamada gerçek kullanıcı ve rol yönetimi, kalıcı veritabanı, karar değişikliklerinin geçmişi
+ve ek bilgi gönderme akışı eklenebilir. Uzmanlarca gözden geçirilmiş, tarihli ülke kriterleri ile
+değerlendirme kapsamı genişletilebilir. Erişilebilirlik, farklı cihazlar ve AI sonuçlarının tutarlılığı daha
+geniş örneklerle ölçülebilir. Bunlar mevcut özellikler değil, gelecek çalışma önerileridir.
+
+
+Kaynaklar ve doğrulama temeli
+    1. VizeLens kaynak kodu ve testleri. İncelenen Git kaydı: 45251d9 , sürüm 0.1.0; erişim ve kontrol tarihi
+       11 Kasım 2026.
+
+    2. Yerel paket ve ortam yapılandırması. Kurulu teknoloji sürümleri, Node.js bilgisi ve model ayarı
+       incelendi. Gizli anahtar rapora alınmadı.
+
+    3. Bu görevdeki doğrulama kayıtları. Lint, tür kontrolü, 49 birim/entegrasyon testi, 16 tarayıcı testi,
+       derleme ve kurgusal canlı AI gözlemi.
+
+    4. Çalışan uygulama. Yerel üretim derlemesinden alınan altı ekran görüntüsü; ayrıca yayın bağlantısının
+       ana sayfa erişim kontrolü.
+
+Eski raporlar tek başına kanıt sayılmamıştır. Haricî akademik yayın veya vize mevzuatı kullanılmamış; uygulama
+kodu ve dağıtımı değiştirilmemiştir.
+
+
+VizeLens · Uygulama Geliştirme Raporu · 11 Kasım 2026                                                                10 / 10
+

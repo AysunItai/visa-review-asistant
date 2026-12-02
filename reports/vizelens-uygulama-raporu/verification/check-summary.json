@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-11",
+  "sourceCommit": "45251d9",
+  "node": "22.21.0",
+  "lint": "passed",
+  "typecheck": "passed",
+  "unitIntegrationTests": 49,
+  "browserTests": 16,
+  "browserProjects": [
+    "desktop",
+    "mobile-375"
+  ],
+  "build": "passed",
+  "liveLocalProviderCalls": 1,
+  "providerResult": "success",
+  "localConfiguredModel": "gpt-5.6-terra",
+  "publishedLandingHTTP": 200,
+  "productionAIConfigurationVerified": false,
+  "pdfPages": 10,
+  "screenshots": 6,
+  "architectureDiagrams": 1,
+  "pdfAllPagesVisuallyReviewed": true,
+  "pdfOverflowDetected": false,
+  "docxStructurallyChecked": true,
+  "docxVisuallyPaginated": false,
+  "applicationTrackedFilesChanged": false
+}

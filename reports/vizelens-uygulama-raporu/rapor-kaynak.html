@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VizeLens — Uygulama Geliştirme Raporu</title>
+<style>
+@page { size: A4 portrait; margin: 0; }
+:root { --navy:#17324d; --slate:#526477; --line:#d5dee7; --light:#f1f5f9; }
+* { box-sizing:border-box; }
+body { margin:0; color:#253747; background:#e4e9ef; font-family:Arial,Helvetica,sans-serif; font-size:11pt; line-height:1.48; }
+.page { width:210mm; height:297mm; margin:7mm auto; padding:17mm 18mm 20mm; position:relative; background:white; break-after:page; box-shadow:0 2px 18px #17324d18; }
+.page:last-child { break-after:auto; }
+.running { display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:3mm; margin-bottom:7mm; color:var(--slate); font-size:8.5pt; letter-spacing:.3px; }
+.running b { color:var(--navy); letter-spacing:1px; }
+.footer { position:absolute; bottom:10mm; left:18mm; right:18mm; display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:3mm; color:var(--slate); font-size:8.5pt; }
+h1,h2,h3 { color:var(--navy); break-after:avoid; font-weight:700; }
+h1 { font-size:23pt; line-height:1.15; margin:0 0 5mm; letter-spacing:-.5px; }
+h2 { font-size:15pt; line-height:1.25; margin:6mm 0 3mm; }
+h3 { font-size:11.5pt; margin:4mm 0 2mm; }
+p { margin:0 0 3.5mm; orphans:3; widows:3; }
+strong { color:var(--navy); }
+.eyebrow { color:#61778a; font-size:9pt; font-weight:700; letter-spacing:1.3px; text-transform:uppercase; margin-bottom:3mm; }
+.lead { font-size:12pt; line-height:1.5; color:#3d546a; }
+.small { font-size:9.5pt; color:var(--slate); }
+.note { padding:3.5mm 4mm; border-left:3px solid #6987a5; background:var(--light); margin:4mm 0; break-inside:avoid; }
+.note p:last-child { margin-bottom:0; }
+table { border-collapse:collapse; width:100%; margin:3mm 0 4mm; font-size:10.5pt; line-height:1.38; break-inside:avoid; }
+th { text-align:left; padding:2.8mm 3mm; color:white; background:var(--navy); font-weight:600; }
+td { padding:2.7mm 3mm; border-bottom:1px solid #dde4eb; vertical-align:top; }
+tbody tr:nth-child(even) { background:#f5f7fa; }
+th:first-child,td:first-child { width:31%; }
+.compact td { padding:2.4mm 3mm; }
+.checks { font-size:10pt; }
+.checks th:first-child,.checks td:first-child { width:25%; }
+.checks th:last-child,.checks td:last-child { width:20%; }
+figure { margin:4mm 0 4mm; break-inside:avoid; }
+figure img { display:block; width:100%; height:auto; border:1px solid #dce3eb; border-radius:2mm; }
+figcaption { margin-top:2mm; color:var(--slate); font-size:9pt; line-height:1.4; }
+.crop { overflow:hidden; border:1px solid #dce3eb; border-radius:2mm; }
+.crop img { border:0; border-radius:0; }
+.form-crop { height:126mm; }
+.ai-crop { height:40mm; }
+.list-figure { width:140mm; margin-left:auto; margin-right:auto; }
+#sayfa-6 h2 { margin-top:4.5mm; }
+.confirmation-figure { margin-left:auto; margin-right:auto; }
+.receipt-crop { height:52mm; }
+.receipt-crop img { transform:translateY(-66.3mm); }
+.steps { padding:0; margin:4mm 0; list-style:none; counter-reset:steps; }
+.steps li { counter-increment:steps; padding-left:9mm; position:relative; margin-bottom:3mm; }
+.steps li::before { content:counter(steps); position:absolute; left:0; top:.2mm; width:6mm; height:6mm; line-height:6mm; border-radius:50%; color:white; background:var(--navy); text-align:center; font-size:9pt; font-weight:bold; }
+ul { padding-left:5mm; margin:3mm 0 4mm; }
+li { margin-bottom:2mm; }
+a { color:#245ea8; text-decoration:none; overflow-wrap:anywhere; }
+code { font-family:Arial,Helvetica,sans-serif; font-size:10pt; padding:.25mm 1mm; background:#eef2f6; color:#17324d; }
+blockquote { margin:4mm 0; padding:3.5mm 4mm; border-left:3px solid #ac883c; background:#fbf7ee; font-size:11pt; }
+blockquote p:last-child { margin-bottom:0; }
+.cover { padding-top:22mm; }
+.cover .brand { font-size:43pt; color:var(--navy); letter-spacing:-2px; line-height:1; font-weight:700; margin:8mm 0 7mm; }
+.cover .brand span { font-weight:400; }
+.cover h1 { font-size:22pt; line-height:1.28; max-width:163mm; margin-bottom:5mm; }
+.cover .cover-meta { display:flex; justify-content:space-between; padding-top:4mm; border-top:1px solid var(--line); margin-top:7mm; font-size:10pt; }
+.cover figure { width:164mm; margin:7mm auto 4mm; }
+.cover figcaption { max-width:160mm; }
+.diagram { margin:5mm 0; }
+.diagram svg { width:100%; height:auto; display:block; }
+.sources { font-size:10pt; line-height:1.45; }
+.sources li { margin-bottom:2mm; }
+.print-control { margin:15px auto; max-width:794px; text-align:right; }
+.print-control button { padding:10px 16px; color:white; background:#17324d; border:0; border-radius:6px; font:inherit; cursor:pointer; }
+@media print { body{background:white;} .page{margin:0; box-shadow:none;} .print-control{display:none;} *{-webkit-print-color-adjust:exact; print-color-adjust:exact;} }
+@media screen and (max-width:810px) { .page{margin:0 0 16px;} }
+</style>
+</head>
+<body>
+<div class="print-control"><button onclick="window.print()">Raporu yazdır / PDF olarak kaydet</button></div>
+
+<section class="page cover" id="sayfa-1">
+  <div class="eyebrow">UYGULAMA GELİŞTİRME RAPORU</div>
+  <div class="brand">Vize<span>Lens</span></div>
+  <h1>Yapay Zekâ Destekli Vize Başvurusu Ön Değerlendirme Uygulaması</h1>
+  <p class="lead">Başvuru bilgilerini toplama, gerekçeli ön inceleme ve insan tarafından verilen demo kararını tek akışta birleştiren bir web prototipi.</p>
+  <figure>
+    <img src="assets/01-ana-sayfa.png" alt="VizeLens ana sayfası: Seyahatinizin ilk adımı başlığı, Başvuruya başla düğmesi ve Yönetici girişi bağlantısı.">
+    <figcaption>Şekil 1. Güncel uygulamanın başvuru sahibini karşılayan ana sayfası.</figcaption>
+  </figure>
+  <div class="cover-meta"><span>İncelenen sürüm: <strong>0.1.0</strong></span><span><strong>11 Kasım 2026</strong></span></div>
+  <p class="small" style="margin-top:4mm">Rapor; mevcut kaynak kod, yapılandırma, bu görevde çalıştırılan testler ve kurgusal bir başvuruyla gözlenen ekran akışı temelinde hazırlanmıştır.</p>
+  <div class="footer"><span>VizeLens · Üniversite sunumu için uygulama raporu</span><span>1 / 10</span></div>
+</section>
+
+<section class="page" id="sayfa-2">
+  <div class="running"><b>VIZELENS</b><span>Amaç, kapsam ve teknoloji</span></div>
+  <h1>1. Projenin amacı ve kapsamı</h1>
+  <p>VizeLens, vize başvurusunda verilen bilgileri düzenli biçimde toplamak ve açıklama gerektiren noktaları inceleyen kişiye göstermek amacıyla geliştirilmiştir. Dağınık yanıtlar, eksik konaklama planları veya birbirini desteklemeyen açıklamalar, değerlendirmeyi zorlaştırabilir. Uygulama bu bilgileri okunabilir bir başvuru kaydında bir araya getirir.</p>
+  <p><strong>Başvuru sahibi</strong> dört adımlı formu doldurur, yanıtlarını kontrol eder ve gönderir. <strong>Yönetici</strong> gönderilen yanıtları inceler, isterse yapay zekâdan ön değerlendirme alır ve simüle bir karar kaydeder. Bu iki görünüm, ders gösteriminde aynı tarayıcı sekmesinden kullanılır.</p>
+  <p>Yapay zekâ, açıklamaları ve olası tutarsızlıkları gerekçeleriyle görünür kılan bir yardımcıdır. Son değerlendirmeyi insan yapar. Prototip resmî başvuru göndermez, vize vermez ve kabul ya da ret sonucunu hesaplamaz.</p>
+
+  <h2>2. Kullanılan teknolojiler</h2>
+  <table class="compact">
+    <thead><tr><th>Teknoloji / ortam</th><th>Projede kullanım amacı</th></tr></thead>
+    <tbody>
+      <tr><td><strong>TypeScript 5.9.3</strong></td><td>Veri türlerini tanımlayarak form, başvuru kaydı ve AI yanıtı arasındaki uyumu geliştirme sırasında denetler.</td></tr>
+      <tr><td><strong>Next.js 16.2.12<br>React 19.2.4</strong></td><td>Ekranları ve etkileşimleri oluşturur. Next.js ayrıca OpenAI ile iletişim kuran sunucu tarafı API işlemini barındırır.</td></tr>
+      <tr><td><strong>Tailwind CSS 4.3.3</strong><br>Lucide simgeleri</td><td>Lacivert ve açık gri tasarımı, ekran boyutuna uyarlanan yerleşimleri ve anlaşılır simgeleri sağlar.</td></tr>
+      <tr><td><strong>React Hook Form<br>Zod</strong></td><td>Form yanıtlarını yönetir; zorunlu alanları, koşullu soruları ve alınan verilerin beklenen yapıda olmasını denetler.</td></tr>
+      <tr><td><strong>Geliştirme ortamı</strong></td><td>Bu inceleme macOS ve Node.js 22.21.0 üzerinde yapıldı. npm, bağımlılıkları ve çalıştırma komutlarını yönetir.</td></tr>
+      <tr><td><strong>Vercel</strong></td><td>Paylaşılan yayın bağlantısı erişilebilir durumdadır. Yayındaki sürümün tüm yapılandırması bu incelemede doğrulanmadı.</td></tr>
+      <tr><td><strong>OpenAI API<br>GPT-5.6 Terra</strong></td><td>Hazır modeli kullanarak gerekçeli ön değerlendirme üretir. Yerel model ayarı <code>gpt-5.6-terra</code> olarak doğrulandı.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">API, uygulamaların birbirleriyle veri alışverişi yapmasını sağlayan arayüzdür. Kod editörü veya ayrı bir tasarım programı doğrulanmadığından bunlara ilişkin bir araç adı belirtilmemiştir.</p>
+  <div class="footer"><span>Mevcut kod ve yerel yapılandırma esas alınmıştır.</span><span>2 / 10</span></div>
+</section>
+
+<section class="page" id="sayfa-3">
+  <div class="running"><b>VIZELENS</b><span>Veriler ve yapay zekâ yaklaşımı</span></div>
+  <h1>3. Veriler ve yapay zekâ yaklaşımı</h1>
+  <p>Uygulama <strong>kurgusal başvuru beyanlarıyla</strong> çalışır. Tam ad yerine başvuru referansı kullanılır; kimlik numarası veya iletişim bilgisi girilmemesi istenir.</p>
+  <table>
+    <thead><tr><th>Bilgi grubu</th><th>Toplanan başlıca bilgiler</th></tr></thead>
+    <tbody>
+      <tr><td>Başvuru ve seyahat</td><td>Referans, gidilecek ülke, seyahat amacı, gidiş–dönüş tarihleri ve seyahatin açıklaması.</td></tr>
+      <tr><td>Kişisel profil ve geçmiş</td><td>Meslek ve çalışma bilgileri, eğitim, yaş, medeni durum, doğum ülkesi; seyahat, vize/oturum, ret, dil ve yakınlara ilişkin yanıtlar.</td></tr>
+      <tr><td>Finansman ve konaklama</td><td>Para birimi, bütçe, tahmini maliyet, ödeme yöntemleri, varlık beyanları; konaklama türleri, tarihleri ve ilgili açıklamalar.</td></tr>
+      <tr><td>Beyanlar ve onay</td><td>Kimlik/pasaport, seyahat, bütçe ve konaklama bilgilerinin beyan edildiğini belirten kutular; OpenAI ile ön inceleme bilgilendirmesinin kabulü.</td></tr>
+    </tbody>
+  </table>
+  <h2>Koşullu bilgiler ve örnek başvurular</h2>
+  <p>Önceki yanıta göre gerekli hâle gelen sorular gösterilir. Örneğin vize reddi bildiren kişiden ülke ve açıklama istenir. “Hayır” yanıtıyla gizlenen ayrıntılar, gönderilen başvuruya ve AI isteğine dahil edilmez. Böylece uygulanmayan bilgiler incelemeyi etkilemez.</p>
+  <p>Demo yardımcısındaki tutarlı, eksik veya çelişkili başvurular, uygulamayı göstermek için hazırlanmıştır. Bunlar model eğitimi için kullanılan bir veri seti değildir.</p>
+  <h2>Hazır modelin kullanılması</h2>
+  <p>Yeni bir model eğitilmemiştir. Yönetici inceleme başlattığında hazır OpenAI modeline uygulanabilir yanıtlar, yerel kontroller ve değerlendirme sınırları gönderilir. İç not ve insan kararı gönderilmez.</p>
+  <p>Haricî eğitim verisi, incelenmiş ülke mevzuatı veya resmî vize kriteri deposu kullanılmaz. Ülke seçimi, ülkeye özgü uygunluk kontrolü yapıldığı anlamına gelmez.</p>
+  <div class="note"><p><strong>Beyan, doğrulanmış belge değildir.</strong> Kutuların işaretlenmesi belge yükleme veya belge gerçekliğinin kontrolü anlamına gelmez. Mevcut uygulamada belge yükleme ve otomatik belge okuma bulunmaz.</p></div>
+  <p>Gönderimden önce, yanıtların yönetici tarafından OpenAI üzerinden analiz edilebileceği açıklanır ve kabul kutusu istenir. Bu onay zorunludur; başvuru kaydı ise AI hizmetinin çalışmasına bağlı değildir.</p>
+  <div class="footer"><span>Yalnızca kurgusal bilgilerle gösterim yapılmıştır.</span><span>3 / 10</span></div>
+</section>
+
+<section class="page" id="sayfa-4">
+  <div class="running"><b>VIZELENS</b><span>Sistem mimarisi ve değerlendirme</span></div>
+  <h1>4. Genel sistem mimarisi</h1>
+  <p>Arayüz; formu, başvuru listesini, inceleme ekranını ve karar işlemlerini yönetir. Başvuru kaydı tarayıcıdaki React belleğinde tutulur. OpenAI çağrısı ise aynı Next.js uygulamasının <code>/api/analyze</code> sunucu uç noktası üzerinden yapılır. Ayrı bir backend hizmeti yoktur; ancak sunucu tarafında çalışan bir API katmanı vardır.</p>
+  <figure class="diagram" id="mimari-semasi">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 285" role="img" aria-label="Başvuru sahibinden forma ve oturum kaydına; oradan yönetici incelemesine, isteğe bağlı AI değerlendirmesine ve insan kararına giden akış.">
+      <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#6d8296"/></marker></defs>
+      <g fill="#f1f5f9" stroke="#cbd6e1" stroke-width="1.3"><rect x="2" y="8" width="190" height="67" rx="9"/><rect x="235" y="8" width="190" height="67" rx="9"/><rect x="468" y="8" width="190" height="67" rx="9"/><rect x="468" y="118" width="190" height="80" rx="9"/><rect x="235" y="118" width="190" height="80" rx="9"/><rect x="2" y="118" width="190" height="80" rx="9"/></g>
+      <g stroke="#6d8296" stroke-width="1.7" fill="none" marker-end="url(#arrow)"><path d="M193 42 H225"/><path d="M426 42 H458"/><path d="M563 76 V108"/><path d="M467 158 H435"/><path d="M234 158 H202"/><path d="M563 199 V230 H97 V207" stroke-dasharray="5 4"/></g>
+      <g font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#17324d" font-size="17" font-weight="bold"><text x="97" y="37">Başvuru sahibi</text><text x="330" y="37">Dört adımlı form</text><text x="563" y="37">Oturum kaydı</text><text x="563" y="148">Yönetici incelemesi</text><text x="330" y="144">AI ön değerlendirmesi</text><text x="97" y="148">Yönetici kararı</text></g>
+      <g font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#526477" font-size="13"><text x="97" y="57">Kurgusal bilgiler</text><text x="330" y="57">Kontrol ve gönderim onayı</text><text x="563" y="57">Doğrulanmış yanıt kopyası</text><text x="563" y="174">Yanıtlar + yerel kontroller</text><text x="330" y="166">İsteğe bağlı</text><text x="330" y="185">Next.js API ↔ OpenAI</text><text x="97" y="174">Simüle durum güncellemesi</text><text x="330" y="250">AI kullanılmadan da insan kararı kaydedilebilir.</text><text x="330" y="276">Karar ve durum, aynı oturum kaydında tutulur ve ilgili görünümlere yansır.</text></g>
+    </svg>
+    <figcaption>Şema 1. Gerçek uygulama akışı. AI incelemesi isteğe bağlıdır; insan kararını otomatik üretmez.</figcaption>
+  </figure>
+  <h2>İki ayrı inceleme yöntemi</h2>
+  <p><strong>Yerel kontroller</strong>, uygulamanın belirlenmiş hesaplama kurallarıdır. Seyahat süresini, konaklamanın kaç geceyi kapsadığını, çakışmaları ve seyahat dışındaki konaklamaları inceler. Bütçeyi yalnızca başvuru sahibinin kendi maliyet tahminiyle karşılaştırır; resmî bir parasal eşik kullanmaz.</p>
+  <p><strong>AI değerlendirmesi</strong>; düşük, orta, yüksek veya değerlendirilemiyor düzeyi; kısa gerekçe; dayanaklı bulgular; tutarlı noktalar; açıklama soruları ve sınırlılıklar üretir. “Başvuruya ilişkin ön inceleme riski”, başvurudaki inceleme ihtiyacını anlatır; doğrulanmış bir vize ret olasılığı değildir. Bulgunun açıklama önceliği de bu genel düzeyden ayrıdır.</p>
+  <h2>Doğrulama ve veri sınırı</h2>
+  <p>Sunucu girdiyi ve AI yanıtının yapısını denetler. Yanıttaki dayanakların gönderilen alan ve değerlerle eşleşmesi aranır. Orta/yüksek düzey somut bulgu gerektirir; esas bilgi yetersizse değerlendirilemiyor sonucu beklenir. Yerel sorun bulunmaması tek başına düşük düzey için yeterli sayılmaz.</p>
+  <p>API anahtarı sunucuda kalır. Başvuru metni, modelin izleyeceği talimat olarak kabul edilmez. Hatalı veya doğrulanamayan yanıt gösterilmez; başvuru korunur ve yönetici yeniden deneyebilir. Bu kontroller, her anlamsal hatanın engelleneceği garantisini vermez.</p>
+  <div class="footer"><span>Arayüz, sunucu API’si ve modelin görevleri ayrıdır.</span><span>4 / 10</span></div>
+</section>
+
+<section class="page" id="sayfa-5">
+  <div class="running"><b>VIZELENS</b><span>Başvuru sahibi deneyimi</span></div>
+  <h1>5. Başvuru sahibi ekranları</h1>
+  <p>Ana sayfadaki <strong>“Başvuruya başla”</strong> düğmesi kullanıcıyı forma götürür. Örnek yükleme, denemeyi kolaylaştıran ve açıkça demo olarak işaretlenmiş bir yardımcıdır.</p>
+  <figure>
+    <div class="crop form-crop"><img src="assets/02-basvuru-formu.png" alt="Dört adımlı formun ilk adımında başvuru referansı, ülke, seyahat amacı ve tarihler."></div>
+    <figcaption>Şekil 2. Başvuru ve seyahat adımının ilgili bölümü. Adım göstergesi ve zorunlu alanlar görünür durumdadır.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><strong>Başvuru ve seyahat:</strong> Referans, ülke, amaç, tarihler ve seyahat açıklaması girilir.</li>
+    <li><strong>Kişisel bilgiler ve seyahat geçmişi:</strong> Profil ve önceki yanıta göre açılan ayrıntılar tamamlanır.</li>
+    <li><strong>Finansman, konaklama ve belgeler:</strong> Bütçe, konaklama kayıtları, açıklamalar ve beyanlar girilir.</li>
+    <li><strong>Kontrol ve gönderim:</strong> Özet incelenir; ilgili adıma dönülerek yanıtlar düzenlenebilir. Bilgilendirme kabul edilerek başvuru gönderilir.</li>
+  </ol>
+  <p>Zorunlu bir alan eksikse veya tarih hatalıysa kullanıcı ilgili alana yönlendirilir. Son gönderimde bütün uygulanabilir yanıtlar yeniden doğrulanır. Tekrarlanan tıklamalar aynı gönderimi çoğaltmaz.</p>
+  <p>Gönderimden sonra referans ve durum gösterilir. Başvuru sahibi AI bulgularını, yönetici notunu ve karar gerekçesini görmez; kendi başvurusunun güncel demo durumunu takip eder.</p>
+  <div class="footer"><span>Başvuru gönderimi AI hizmetinden bağımsızdır.</span><span>5 / 10</span></div>
+</section>
+
+<section class="page" id="sayfa-6">
+  <div class="running"><b>VIZELENS</b><span>Yönetici çalışma alanı</span></div>
+  <h1>6. Yönetici ekranları</h1>
+  <p><strong>“Yönetici girişi”</strong> bir demo rol geçişidir; parola veya gerçek kimlik doğrulaması yoktur. Başvurular aynı oturumda korunur.</p>
+  <figure class="list-figure">
+    <img src="assets/03-yonetici-listesi.png" alt="Başvuru listesinde referans arama alanı, durum filtresi ve ÖRNEK-001 başvurusunun İncele işlemi.">
+    <figcaption>Şekil 3. Dar ekran listesi, aynı kurgusal örnekle ayrı bir gösterimde kaydedilmiştir.</figcaption>
+  </figure>
+  <h2>Listeden tam başvuruya</h2>
+  <p>Yönetici özet sayıları görür; referans araması ve durum filtresi kullanır. Geniş ekranda tablo, dar ekranda kart düzeni vardır. “Kurgusal başvuruları yükle” işlemi üç demo kayıt oluşturur.</p>
+  <p><strong>“İncele”</strong>; profil, açıklamalar, finansman, her konaklama kaydı ve belge beyanlarının gönderim anındaki tam kopyasını açar. Bekleyen başvuru “İnceleniyor” durumuna geçer.</p>
+  <h2>İnceleme ve kayıt işlemleri</h2>
+  <p>Yerel kontroller hazırdır; AI yönetici isteğiyle çalışır. Aynı kayıtta eşzamanlı istek engellenir; geç yanıt başka başvuruya bağlanmaz. İç inceleme notu oturumda tutulur.</p>
+  <p>Kopyalanan veya yazdırılan yönetici raporunda yanıtlar, yerel kontroller, AI sonucu ve insan kararı ayrı bölümlerdir. PDF kaydı tarayıcının yazdırma özelliğiyle yapılır.</p>
+  <div class="footer"><span>Rol seçimi, gerçek yetkilendirme yerine geçmez.</span><span>6 / 10</span></div>
+</section>
+
+<section class="page" id="sayfa-7">
+  <div class="running"><b>VIZELENS</b><span>Kurgusal başvurunun incelenmesi</span></div>
+  <h1>7. Örnek bir başvurunun incelenmesi</h1>
+  <p>Bu bölümdeki <strong>ÖRNEK-001</strong> tamamen kurgusaldır. Uygulamanın “Konaklama süresi uyuşmayan başvuru” örneği yüklenmiş, dört adım tamamlanmış ve gönderim onayı verilmiştir.</p>
+  <table class="compact">
+    <thead><tr><th>Başvuru bilgisi</th><th>Gözlenen değer</th></tr></thead>
+    <tbody>
+      <tr><td>Ülke ve amaç</td><td>Almanya · Turizm; müzeleri ve şehir merkezini gezme açıklaması.</td></tr>
+      <tr><td>Seyahat / konaklama</td><td>11–21 Aralık 2026: 10 gece. Otel kaydı 11–17 Aralık: 6 gece.</td></tr>
+      <tr><td>Finansman</td><td>Kendi birikimi; nakit ve kredi kartı. Bütçe 1.800 EUR, tahmini maliyet 2.400 EUR.</td></tr>
+    </tbody>
+  </table>
+  <h2>Yerel kontrollerin sonucu</h2>
+  <p>İki açıklama ihtiyacı bulundu: <strong>4 gecelik konaklama boşluğu</strong> ve <strong>600 EUR bütçe farkı</strong>. Bu sonuçlar girilen tarihlerden ve tutarlardan hesaplandı. Kullanılan karşılaştırma resmî bir vize şartı değildir.</p>
+  <h2>Gerçekten gözlenen AI yanıtı</h2>
+  <p>11 Kasım 2026 tarihinde, yerel sunucunun mevcut model ayarıyla <strong>bir canlı OpenAI çağrısı</strong> yapıldı. Yanıt başarılı oldu ve uygulamanın doğrulamasından geçti. Genel düzey <strong>“Orta”</strong>, inceleme durumu <strong>“Açıklama gerekiyor”</strong> olarak gösterildi.</p>
+  <figure>
+    <div class="crop ai-crop"><img src="assets/04-ai-degerlendirmesi.png" alt="Gerçek AI yanıtının üst bölümünde Orta ön inceleme düzeyi ve konaklama ile bütçe farkına ilişkin gerekçe."></div>
+    <figcaption>Şekil 4. Canlı yanıttaki düzey ve gerekçe bölümü. Bu görsel temsili veya taklit AI çıktısı değildir.</figcaption>
+  </figure>
+  <blockquote><p>“Bu iki konu, seyahat planı ve finansmanın netleştirilmesini gerektirir.”</p></blockquote>
+  <p>Model bu gerekçeyi gidiş–dönüş tarihleri, otel giriş–çıkış tarihleri ve iki bütçe tutarıyla destekledi. Yerel kontrolleri tekrar eden ek AI bulgusu üretmedi. Turizm seçimi ile müze gezisi açıklamasını tutarlı buldu; finansmanın kişinin kendi birikimi olarak açıklandığını belirtti.</p>
+  <p>“Orta” düzeyi açıklama ihtiyacını anlatır; kişinin güvenilirliğini veya hesaplanmış ret olasılığını ölçmez. Aynı örnekte daha sonra farklı bir model anlatımı oluşabilir.</p>
+  <div class="footer"><span>Canlı AI gözlemi, otomatik testlerdeki taklit yanıtlardan ayrıdır.</span><span>7 / 10</span></div>
+</section>
+
+<section class="page" id="sayfa-8">
+  <div class="running"><b>VIZELENS</b><span>İnsan kararı ve başvuruya yansıması</span></div>
+  <h1>7.1. İnsan kararı ve durum güncellemesi</h1>
+  <p>Yönetici <strong>Onayla, Reddet veya Ek bilgi iste</strong> seçeneklerinden birini kendisi seçer. Ret ve ek bilgi için kısa bir gerekçe zorunludur. Seçim ve gerekçe önce gözden geçirilir; ayrı bir onay düğmesiyle kaydedilir. AI bu seçeneklerden hiçbirini kendiliğinden seçmez.</p>
+  <p>Örnekte “Ek bilgi iste” seçildi. Kalan 4 gece için konaklama planı ve 600 EUR farkın nasıl karşılanacağı soruldu. Bu gerekçe yönetici tarafından yazıldı; AI çıktısının yerine geçen otomatik bir karar değildir.</p>
+  <figure>
+    <img src="assets/05-yonetici-karari.png" alt="Yöneticinin Ek bilgi gerekli kararının gerekçesi ve zaman damgasıyla kaydedildiğini gösteren onay kutusu.">
+    <figcaption>Şekil 5. Gerekçe ve zaman damgasıyla kaydedilen simüle insan kararı.</figcaption>
+  </figure>
+  <p>Karar, AI sonucundan ayrı bir kayıt alanında tutulur. Başvuru listesinde ve başvuru sahibi görünümünde durum <strong>“Ek bilgi gerekli”</strong> olur. Yönetici daha sonra “Demo kararını düzenle” işlemiyle kararını değiştirebilir; tam bir karar geçmişi tutulmaz.</p>
+  <figure class="confirmation-figure">
+    <div class="crop receipt-crop"><img src="assets/06-basvuru-durumu.png" alt="Başvuru sahibi onay ekranında ÖRNEK-001 referansının Ek bilgi gerekli durumuna geçtiği görülüyor."></div>
+    <figcaption>Şekil 6. Gönderim onay ekranındaki güncel durum kartı. İç not, AI bulguları ve karar gerekçesi bu görünümde yer almaz.</figcaption>
+  </figure>
+  <div class="note"><p>Bu işlem bir elçiliğe gönderim yapmaz veya vize vermez. “Ek bilgi gerekli” durumu kaydedilir; başvuru sahibinden ek bilgi toplama ve yeniden gönderim akışı henüz uygulanmamıştır.</p></div>
+  <div class="footer"><span>Son değerlendirme insana aittir; karar yalnızca demoda geçerlidir.</span><span>8 / 10</span></div>
+</section>
+
+<section class="page" id="sayfa-9">
+  <div class="running"><b>VIZELENS</b><span>Kurulum, çalıştırma ve testler</span></div>
+  <h1>8. Kurulum, çalıştırma ve testler</h1>
+  <ol class="steps">
+    <li><strong>Node.js:</strong> Proje en az 22.13.0 ister; sürüm dosyası Node 22’yi seçer. Bu incelemede 22.21.0 kullanıldı. nvm kuruluysa <code>nvm use</code> çalıştırılır.</li>
+    <li><strong>Bağımlılıklar:</strong> Proje klasöründe <code>npm ci</code> çalıştırılır. Bu komut, kilit dosyasındaki sürümlerle bağımlılıkları kurar. Raporda mevcut kurulum kullanıldı; bağımlılıklar yeniden kurulmadı.</li>
+    <li><strong>AI ayarları:</strong> Yerel <code>.env.local</code> dosyasında <code>OPENAI_API_KEY</code> ve <code>OPENAI_MODEL</code> tanımlanır. Anahtar gizlidir; rapora eklenmemiştir. Modelin mevcut yerel değeri <code>gpt-5.6-terra</code> olarak doğrulandı.</li>
+    <li><strong>Başlatma:</strong> <code>npm run dev</code> sonrasında uygulama normalde <code>http://localhost:3000</code> adresinden açılır. Üretim için önce <code>npm run build</code>, ardından <code>npm run start</code> kullanılır.</li>
+  </ol>
+  <p><strong>Yayın bağlantısı:</strong> <a href="https://visa-review-asistant.vercel.app/">https://visa-review-asistant.vercel.app/</a><br>Bu görevde HTTP 200 yanıtı ve güncel ana sayfa başlığı görüldü. Vercel ortam değişkenlerine erişilmedi; canlı yayında uçtan uca AI testi yapılmadı.</p>
+  <h2>Bu görevde yeniden çalıştırılan kontroller</h2>
+  <table class="checks">
+    <thead><tr><th>Kontrol</th><th>Ne incelendi?</th><th>Sonuç</th></tr></thead>
+    <tbody>
+      <tr><td>Lint</td><td>Kod yazım kuralları ve statik uyarılar.</td><td>Geçti</td></tr>
+      <tr><td>TypeScript</td><td>Veri türleri ve bileşenler arası uyum.</td><td>Geçti</td></tr>
+      <tr><td>Birim / entegrasyon</td><td>Yerel kurallar, doğrulama, kayıt, AI sözleşmesi ve karar işlemleri.</td><td>49 test geçti</td></tr>
+      <tr><td>Üretim derlemesi</td><td>Uygulamanın üretim paketinin oluşturulması.</td><td>Geçti</td></tr>
+      <tr><td>Tarayıcı testleri</td><td>Başvuru–yönetici akışı ve AI senaryoları; masaüstü ve 375 px mobil görünüm.</td><td>16 test geçti</td></tr>
+      <tr><td>Canlı yerel gösterim</td><td>Kurgusal gönderim → gerçek AI → ek bilgi kararı → güncel başvuru durumu.</td><td>Başarılı</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Kontrol komutları: <code>npm run lint</code>, <code>npm run typecheck</code>, <code>npm test</code> ve <code>npm run build</code>. Playwright ile başvuru/yönetici ve AI test dosyaları, masaüstü ve mobil projelerinde çalıştırıldı. Diğer tarayıcı test grupları bu görevde tekrar çalıştırılmadı.</p>
+  <p>Otomatik testlerde AI yanıtları <strong>taklit edilmiştir</strong>. Bunlardan ayrı olarak ekran kaydı sırasında <strong>bir gerçek sağlayıcı çağrısı</strong> yapıldı. Yukarıdaki sayılar önceki README kayıtlarından alınmadı; bu rapor hazırlanırken elde edilen sonuçlardır.</p>
+  <div class="footer"><span>Testler, tüm gerçek kullanım koşullarının garantisi değildir.</span><span>9 / 10</span></div>
+</section>
+
+<section class="page" id="sayfa-10">
+  <div class="running"><b>VIZELENS</b><span>Sonuç, sınırlılıklar ve kaynaklar</span></div>
+  <h1>9. Sonuç ve sonraki adımlar</h1>
+  <p>VizeLens; dört adımlı kurgusal başvuruyu, yönetici incelemesini, yerel kontrolleri, isteğe bağlı AI değerlendirmesini ve insan kararının kaydını gösterebilmektedir. Başvuru sahibi ve yönetici için farklı içerikler sunulur.</p>
+  <p>Gözlenen akış, prototipin eğitim amacını destekler; resmî vize kararlarında kullanılmaya hazır olduğunu göstermez.</p>
+  <h2>Mevcut sınırlılıklar</h2>
+  <ul>
+    <li><strong>Kalıcı kayıt yoktur.</strong> Başvurular, notlar, AI sonuçları ve kararlar aynı sekmenin belleğinde tutulur; yenilemede veya kapatmada silinir. Farklı sekme ve cihazlar arasında paylaşılmaz.</li>
+    <li><strong>Gerçek giriş ve yetkilendirme yoktur.</strong> Yönetici bağlantısı güvenlik sınırı değildir. Veritabanı, tam karar geçmişi ve başvuru sahibinin ek bilgi gönderme akışı bulunmaz.</li>
+    <li><strong>Mevzuat ve belge sınırı vardır.</strong> Resmî ülke kriterleri, belge doğrulaması ve belge okuma yoktur. Beyanlardan resmî uygunluk sonucu çıkarılamaz.</li>
+    <li><strong>AI hatasız değildir.</strong> Zaman aşımı, hizmet hatası veya doğrulama başarısızlığı oluşabilir. Yapısal kontroller her anlamsal yanlışı yakalayamaz; insan incelemesi gereklidir.</li>
+  </ul>
+  <p class="small">Oturumda silinme, uygulamanın kendi kayıtları için geçerlidir. AI isteği dış hizmete gönderilir; uygulamadaki saklamama ayarı, sağlayıcının bütün veri işleme koşulları hakkında bir garanti değildir.</p>
+  <h2>Gerçekçi geliştirme adımları</h2>
+  <p>Bir sonraki aşamada gerçek kullanıcı ve rol yönetimi, kalıcı veritabanı, karar değişikliklerinin geçmişi ve ek bilgi gönderme akışı eklenebilir. Uzmanlarca gözden geçirilmiş, tarihli ülke kriterleri ile değerlendirme kapsamı genişletilebilir. Erişilebilirlik, farklı cihazlar ve AI sonuçlarının tutarlılığı daha geniş örneklerle ölçülebilir. Bunlar mevcut özellikler değil, gelecek çalışma önerileridir.</p>
+  <h2>Kaynaklar ve doğrulama temeli</h2>
+  <ol class="sources">
+    <li><strong>VizeLens kaynak kodu ve testleri.</strong> İncelenen Git kaydı: <code>45251d9</code>, sürüm 0.1.0; erişim ve kontrol tarihi 11 Kasım 2026.</li>
+    <li><strong>Yerel paket ve ortam yapılandırması.</strong> Kurulu teknoloji sürümleri, Node.js bilgisi ve model ayarı incelendi. Gizli anahtar rapora alınmadı.</li>
+    <li><strong>Bu görevdeki doğrulama kayıtları.</strong> Lint, tür kontrolü, 49 birim/entegrasyon testi, 16 tarayıcı testi, derleme ve kurgusal canlı AI gözlemi.</li>
+    <li><strong>Çalışan uygulama.</strong> Yerel üretim derlemesinden alınan altı ekran görüntüsü; ayrıca <a href="https://visa-review-asistant.vercel.app/">yayın bağlantısının</a> ana sayfa erişim kontrolü.</li>
+  </ol>
+  <p class="small">Eski raporlar tek başına kanıt sayılmamıştır. Haricî akademik yayın veya vize mevzuatı kullanılmamış; uygulama kodu ve dağıtımı değiştirilmemiştir.</p>
+  <div class="footer"><span>VizeLens · Uygulama Geliştirme Raporu · 11 Kasım 2026</span><span>10 / 10</span></div>
+</section>
+</body>
+</html>

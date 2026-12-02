@@ -1,0 +1,311 @@
+
+> vizelens@0.1.0 test
+> node --experimental-strip-types --test tests/*.test.ts
+
+TAP version 13
+# [VizeLens AI] rejected_response { code: 'unknown_or_inexact_evidence' }
+# [VizeLens AI] rejected_response { code: 'schema' }
+# [VizeLens AI] rejected_response { code: 'incomplete_output' }
+# Subtest: payload includes every active answer with explicit boundaries and stable evidence IDs
+ok 1 - payload includes every active answer with explicit boundaries and stable evidence IDs
+  ---
+  duration_ms: 4.534542
+  type: 'test'
+  ...
+# Subtest: inactive conditional answers never leave the browser or enter model evidence
+ok 2 - inactive conditional answers never leave the browser or enter model evidence
+  ---
+  duration_ms: 0.467208
+  type: 'test'
+  ...
+# Subtest: No, zero and not-applicable prose remain valid submitted answers
+ok 3 - No, zero and not-applicable prose remain valid submitted answers
+  ---
+  duration_ms: 0.252667
+  type: 'test'
+  ...
+# Subtest: server validates the complete application and applicable follow-ups before calling provider
+ok 4 - server validates the complete application and applicable follow-ups before calling provider
+  ---
+  duration_ms: 15.059375
+  type: 'test'
+  ...
+# Subtest: structured assessment validates evidence, shape, priority, overall status and consistent points
+ok 5 - structured assessment validates evidence, shape, priority, overall status and consistent points
+  ---
+  duration_ms: 20.629916
+  type: 'test'
+  ...
+# Subtest: copy export includes priority order, complete assessment and mandatory limitations
+ok 6 - copy export includes priority order, complete assessment and mandatory limitations
+  ---
+  duration_ms: 0.29875
+  type: 'test'
+  ...
+# Subtest: missing configuration produces honest unavailable status and never calls transport
+ok 7 - missing configuration produces honest unavailable status and never calls transport
+  ---
+  duration_ms: 2.064667
+  type: 'test'
+  ...
+# Subtest: real SDK with mocked transport sends schema and untrusted data and preserves local findings
+ok 8 - real SDK with mocked transport sends schema and untrusted data and preserves local findings
+  ---
+  duration_ms: 4.81675
+  type: 'test'
+  ...
+# Subtest: untrusted response, invented evidence, refusal, incomplete output and provider errors fall back
+ok 9 - untrusted response, invented evidence, refusal, incomplete output and provider errors fall back
+  ---
+  duration_ms: 9.396375
+  type: 'test'
+  ...
+# Subtest: timeout and cancellation make no retries
+ok 10 - timeout and cancellation make no retries
+  ---
+  duration_ms: 28.895041
+  type: 'test'
+  ...
+# Subtest: oversize/malformed input, cross-origin calls and identifier-like narrative text never reach provider
+ok 11 - oversize/malformed input, cross-origin calls and identifier-like narrative text never reach provider
+  ---
+  duration_ms: 0.957792
+  type: 'test'
+  ...
+# Subtest: client posts only the allowlisted payload and validates the route response
+ok 12 - client posts only the allowlisted payload and validates the route response
+  ---
+  duration_ms: 2.096
+  type: 'test'
+  ...
+# Subtest: concern levels require evidence, supporting findings and substantive sufficiency
+ok 13 - concern levels require evidence, supporting findings and substantive sufficiency
+  ---
+  duration_ms: 2.303667
+  type: 'test'
+  ...
+# Subtest: optional legacy notes and fictional excerpts can be empty without weakening applicant explanations
+ok 14 - optional legacy notes and fictional excerpts can be empty without weakening applicant explanations
+  ---
+  duration_ms: 0.263625
+  type: 'test'
+  ...
+# Subtest: authoritative local findings can support concern without forcing duplicate model findings
+ok 15 - authoritative local findings can support concern without forcing duplicate model findings
+  ---
+  duration_ms: 0.287666
+  type: 'test'
+  ...
+# Subtest: same-origin uses the actual HTTP host even when Next uses an internal URL
+ok 16 - same-origin uses the actual HTTP host even when Next uses an internal URL
+  ---
+  duration_ms: 5.347667
+  type: 'test'
+  ...
+# Subtest: validation diagnostics identify failing safeguards without returning applicant content
+ok 17 - validation diagnostics identify failing safeguards without returning applicant content
+  ---
+  duration_ms: 1.164834
+  type: 'test'
+  ...
+# Subtest: server logs only fixed diagnostic codes for invalid, truncated and malformed provider outputs
+ok 18 - server logs only fixed diagnostic codes for invalid, truncated and malformed provider outputs
+  ---
+  duration_ms: 5.35925
+  type: 'test'
+  ...
+# Subtest: submission validates and freezes a detached complete applicable snapshot
+ok 19 - submission validates and freezes a detached complete applicable snapshot
+  ---
+  duration_ms: 4.536
+  type: 'test'
+  ...
+# Subtest: role switching preserves cases, notes, AI state and decisions in the session
+ok 20 - role switching preserves cases, notes, AI state and decisions in the session
+  ---
+  duration_ms: 0.513416
+  type: 'test'
+  ...
+# Subtest: duplicate submit actions are idempotent per draft, matching references remain distinct
+ok 21 - duplicate submit actions are idempotent per draft, matching references remain distinct
+  ---
+  duration_ms: 1.578208
+  type: 'test'
+  ...
+# Subtest: inactive fields never enter the snapshot, admin answers, export or AI payload
+ok 22 - inactive fields never enter the snapshot, admin answers, export or AI payload
+  ---
+  duration_ms: 21.013041
+  type: 'test'
+  ...
+# Subtest: complete admin sections cover every submitted evidence field including all stays and explanations
+ok 23 - complete admin sections cover every submitted evidence field including all stays and explanations
+  ---
+  duration_ms: 1.091917
+  type: 'test'
+  ...
+# Subtest: AI requests use only the exact submitted snapshot and exclude reviewer notes and decisions
+ok 24 - AI requests use only the exact submitted snapshot and exclude reviewer notes and decisions
+  ---
+  duration_ms: 0.954083
+  type: 'test'
+  ...
+# Subtest: out-of-order AI results stay on their case and stale request IDs are ignored
+ok 25 - out-of-order AI results stay on their case and stale request IDs are ignored
+  ---
+  duration_ms: 3.09475
+  type: 'test'
+  ...
+# Subtest: failed AI preserves application, local report and decision; manual retry has a new identity
+ok 26 - failed AI preserves application, local report and decision; manual retry has a new identity
+  ---
+  duration_ms: 0.861417
+  type: 'test'
+  ...
+# Subtest: case boundary rejects AI evidence belonging to another submission
+ok 27 - case boundary rejects AI evidence belonging to another submission
+  ---
+  duration_ms: 0.580792
+  type: 'test'
+  ...
+# Subtest: human reasons are required for rejection and information requests; statuses and timestamps update independently
+ok 28 - human reasons are required for rejection and information requests; statuses and timestamps update independently
+  ---
+  duration_ms: 2.3255
+  type: 'test'
+  ...
+# Subtest: profile requires answers and validates supplied numbers and selections
+ok 29 - profile requires answers and validates supplied numbers and selections
+  ---
+  duration_ms: 4.460292
+  type: 'test'
+  ...
+# Subtest: yes answers require details and hidden answers cannot enter the report
+ok 30 - yes answers require details and hidden answers cannot enter the report
+  ---
+  duration_ms: 16.559125
+  type: 'test'
+  ...
+# Subtest: profile survives review and copy without affecting deterministic findings and is included in AI requests
+ok 31 - profile survives review and copy without affecting deterministic findings and is included in AI requests
+  ---
+  duration_ms: 4.76475
+  type: 'test'
+  ...
+# Subtest: each required field blocks its step and final submission when cleared
+ok 32 - each required field blocks its step and final submission when cleared
+  ---
+  duration_ms: 18.156
+  type: 'test'
+  ...
+# Subtest: whitespace-only required text fails and inactive answers stay optional
+ok 33 - whitespace-only required text fails and inactive answers stay optional
+  ---
+  duration_ms: 1.319916
+  type: 'test'
+  ...
+# Subtest: fully covered trip has ten nights and no findings
+ok 34 - fully covered trip has ten nights and no findings
+  ---
+  duration_ms: 6.638792
+  type: 'test'
+  ...
+# Subtest: partially covered trip reports evidence and remaining nights
+ok 35 - partially covered trip reports evidence and remaining nights
+  ---
+  duration_ms: 14.372375
+  type: 'test'
+  ...
+# Subtest: overlapping stays are united without counting a night twice
+ok 36 - overlapping stays are united without counting a night twice
+  ---
+  duration_ms: 0.95675
+  type: 'test'
+  ...
+# Subtest: adjacent checkout/checkin dates do not overlap
+ok 37 - adjacent checkout/checkin dates do not overlap
+  ---
+  duration_ms: 0.520625
+  type: 'test'
+  ...
+# Subtest: partly and wholly outside stays are flagged and clipped to trip
+ok 38 - partly and wholly outside stays are flagged and clipped to trip
+  ---
+  duration_ms: 4.823792
+  type: 'test'
+  ...
+# Subtest: same-day trip has zero nights and does not require accommodation
+ok 39 - same-day trip has zero nights and does not require accommodation
+  ---
+  duration_ms: 0.486833
+  type: 'test'
+  ...
+# Subtest: budget compares exclusively against entered estimate
+ok 40 - budget compares exclusively against entered estimate
+  ---
+  duration_ms: 0.931167
+  type: 'test'
+  ...
+# Subtest: missing declarations prevent report generation with field errors
+ok 41 - missing declarations prevent report generation with field errors
+  ---
+  duration_ms: 3.138625
+  type: 'test'
+  ...
+# Subtest: missing information sample must be completed before a report can be generated
+ok 42 - missing information sample must be completed before a report can be generated
+  ---
+  duration_ms: 1.673083
+  type: 'test'
+  ...
+# Subtest: date-only arithmetic across spring and fall DST boundaries
+ok 43 - date-only arithmetic across spring and fall DST boundaries
+  ---
+  duration_ms: 0.69875
+  type: 'test'
+  ...
+# Subtest: validation rejects missing/reversed dates, invalid amounts, and invalid stays
+ok 44 - validation rejects missing/reversed dates, invalid amounts, and invalid stays
+  ---
+  duration_ms: 1.5635
+  type: 'test'
+  ...
+# Subtest: engine is deterministic, does not mutate input, and ignores free-text notes
+ok 45 - engine is deterministic, does not mutate input, and ignores free-text notes
+  ---
+  duration_ms: 1.799542
+  type: 'test'
+  ...
+# Subtest: complete fictional samples stay valid relative to today's date
+ok 46 - complete fictional samples stay valid relative to today's date
+  ---
+  duration_ms: 1.270542
+  type: 'test'
+  ...
+# Subtest: step validation only checks the active step and does not mutate raw answers
+ok 47 - step validation only checks the active step and does not mutate raw answers
+  ---
+  duration_ms: 6.58775
+  type: 'test'
+  ...
+# Subtest: inactive malformed and oversized details are excluded before validation and export
+ok 48 - inactive malformed and oversized details are excluded before validation and export
+  ---
+  duration_ms: 17.358917
+  type: 'test'
+  ...
+# Subtest: blocking conditional/year errors map to their step, while examples keep clarification findings
+ok 49 - blocking conditional/year errors map to their step, while examples keep clarification findings
+  ---
+  duration_ms: 4.215208
+  type: 'test'
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 49
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 334.649375

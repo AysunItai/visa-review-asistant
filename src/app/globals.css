@@ -920,3 +920,22 @@
   .answer-section { margin: 0; }
   .analysis-heading { margin-top: 24px; }
 }
+/* Review tables retain readable rows on narrow screens and in printed reports. */
+.criteria-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .875rem; line-height: 1.65; }
+.criteria-table th, .criteria-table td { text-align: left; vertical-align: top; padding: .85rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.criteria-table thead { background: var(--muted); }
+.criteria-table th:first-child { width: 24%; }
+.criteria-table td { white-space: normal; }
+@media screen and (max-width: 767px) {
+  .criteria-table, .criteria-table tbody { display: block; }
+  .criteria-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .criteria-table tr { display: block; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: .5rem; }
+  .criteria-table th, .criteria-table td, .criteria-table th:first-child { display: block; width: auto; }
+  .criteria-table td::before { content: attr(data-label); display: block; font-weight: 600; margin-bottom: .5rem; }
+  .criteria-table td:last-child { border-bottom: 0; }
+}
+@media print {
+  .criteria-table { font-size: 8pt; }
+  .criteria-table tr { break-inside: avoid; }
+  .criteria-table thead { display: table-header-group; }
+}

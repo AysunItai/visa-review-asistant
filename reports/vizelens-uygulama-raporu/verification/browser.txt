@@ -1,0 +1,29 @@
+
+> vizelens@0.1.0 test:browser
+> playwright test tests/browser/workspace.spec.ts tests/browser/ai.spec.ts --project=desktop --project=mobile-375
+
+
+Running 16 tests using 1 worker
+
+(node:4140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [mobile-375] › tests/browser/ai.spec.ts:6:1 › browser same-origin API requests pass the origin guard without calling OpenAI (298ms)
+  ✓   2 [mobile-375] › tests/browser/ai.spec.ts:17:1 › failed and invalid AI preserve the case and internal note, with an honest manual retry (1.2s)
+  ✓   3 [mobile-375] › tests/browser/ai.spec.ts:39:1 › duplicate AI clicks send once and a late result belongs only to the original case (483ms)
+  ✓   4 [mobile-375] › tests/browser/ai.spec.ts:60:1 › AI presents all concern levels separately from clarification priority and human decision (1.1s)
+  ✓   5 [mobile-375] › tests/browser/ai.spec.ts:75:1 › complete active answers are sent only on admin request (545ms)
+  ✓   6 [mobile-375] › tests/browser/workspace.spec.ts:5:1 › applicant submits, admin analyzes and confirms a separate decision, applicant sees status only (924ms)
+  ✓   7 [mobile-375] › tests/browser/workspace.spec.ts:58:1 › role switching preserves draft and submissions; repeated clicks do not duplicate cases (926ms)
+  ✓   8 [mobile-375] › tests/browser/workspace.spec.ts:80:1 › admin seeding, reference search, status filters and decision editing (740ms)
+(node:4291) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 [desktop] › tests/browser/ai.spec.ts:6:1 › browser same-origin API requests pass the origin guard without calling OpenAI (260ms)
+  ✓  10 [desktop] › tests/browser/ai.spec.ts:17:1 › failed and invalid AI preserve the case and internal note, with an honest manual retry (563ms)
+  ✓  11 [desktop] › tests/browser/ai.spec.ts:39:1 › duplicate AI clicks send once and a late result belongs only to the original case (485ms)
+  ✓  12 [desktop] › tests/browser/ai.spec.ts:60:1 › AI presents all concern levels separately from clarification priority and human decision (1.1s)
+  ✓  13 [desktop] › tests/browser/ai.spec.ts:75:1 › complete active answers are sent only on admin request (609ms)
+  ✓  14 [desktop] › tests/browser/workspace.spec.ts:5:1 › applicant submits, admin analyzes and confirms a separate decision, applicant sees status only (987ms)
+  ✓  15 [desktop] › tests/browser/workspace.spec.ts:58:1 › role switching preserves draft and submissions; repeated clicks do not duplicate cases (938ms)
+  ✓  16 [desktop] › tests/browser/workspace.spec.ts:80:1 › admin seeding, reference search, status filters and decision editing (734ms)
+
+  16 passed (13.1s)

@@ -71,9 +71,9 @@ export function HowItWorks({ onStart }: { onStart: () => void }) {
           </h2>
           <p className="text-sm leading-6 text-muted-foreground">
             Form bilgileri bu sayfanın belleğinde tutulur; yenilemede silinir.
-            AI seçeneği ve gönderim onayıyla, kişisel profil, seyahat, finansman ve
-            inceleme notu dahil uygulanabilir tüm başvuru yanıtları OpenAI’a gönderilir. Yerel seçenek dışarıya bilgi
-            göndermez. Belge yüklenmez ve beyanların gerçekliği doğrulanmaz.
+            Gönderim onayından sonra yönetici AI incelemesini başlatabilir. Çalışma ve vize geçmişi,
+            seyahat, finansman, konaklama ve sigorta açıklamalarından kriterlerle ilgili cevaplar OpenAI’a gönderilir.
+            Kapsam dışı profil alanları ve iç notlar gönderilmez. Belge yüklenmez ve beyanların gerçekliği doğrulanmaz.
           </p>
         </div>
       </div>

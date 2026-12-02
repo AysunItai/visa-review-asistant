@@ -1,0 +1,33 @@
+VizeLens — Rapor teslim notu
+Tarih: 11 Kasım 2026
+
+Dosyalar
+- VizeLens_Uygulama_Gelistirme_Raporu.pdf: A4 dikey, kapak dahil 10 sayfa.
+- VizeLens_Uygulama_Gelistirme_Raporu.docx: Düzenlenebilir Word belgesi; görseller dosyaya gömülüdür.
+- VizeLens_Rapor.html: Görselleri gömülü, tek başına açılabilen ve yazdırılabilen HTML.
+- rapor-kaynak.html ve assets/: Raporun düzenlenebilir HTML tasarım kaynağı ve görselleri.
+- verification/: Bu görevde üretilen kontrol kayıtları ve kurgusal canlı ekran gözlemi.
+
+İnceleme
+Mevcut kaynak kod (Git 45251d9), yerel yapılandırma ve çalışan üretim derlemesi incelendi.
+Uygulama kodu, paketleri, ortam ayarları veya dağıtımı değiştirilmedi.
+Yerel OPENAI_MODEL değeri gpt-5.6-terra olarak doğrulandı. API anahtarı rapora alınmadı.
+Yayın bağlantısının ana sayfası HTTP 200 yanıtıyla açıldı. Vercel ortam değişkenlerine erişilmedi.
+
+Bu görevdeki kontroller
+Node.js 22.21.0 ile lint, TypeScript kontrolü, 49 birim/entegrasyon testi ve üretim derlemesi geçti.
+Google Chrome üzerinde workspace ve AI tarayıcı testleri, desktop ve mobile-375 projelerinde çalıştırıldı: 16 test geçti.
+Otomatik testlerde taklit AI yanıtları kullanıldı. Diğer tarayıcı test grupları yeniden çalıştırılmadı.
+Ekran görüntüleri için ayrıca bir canlı OpenAI çağrısı yapıldı: HTTP 200, medium / clarification_required.
+Kurgusal başvuru gönderimi, insanın ek bilgi isteme kararını kaydetmesi ve başvuru sahibi durumunun güncellenmesi gözlendi.
+Görsellerin tamamı kurgusal veriler içerir. Altı ekran görüntüsü ve bir mimari şema vardır.
+PDF'nin 10 sayfası görüntülendi; Türkçe karakterler, taşmalar, görsel kesitleri ve sayfa numaraları kontrol edildi.
+Word dosyasının metni, gömülü görselleri ve sayfa kırılmaları yapısal olarak kontrol edildi. Word'de görsel sayfalama doğrulaması yapılmadı; baskı için kontrol edilmiş PDF esas alınmalıdır.
+
+Tamamlanabilecek bilgiler
+Öğrenci adı, üniversite, bölüm/ders ve öğretim üyesi bilgileri doğrulanmadığı için kapakta yer almıyor.
+Vercel'deki model ayarı ve yayındaki sürümün yerel Git kaydıyla birebir aynı olduğu doğrulanmadı.
+
+Not
+Raporda belirtilen mevcut özelliklerle gelecek geliştirme önerileri ayrılmıştır.
+Eski README/test sayıları güncel sonuç gibi kullanılmamıştır.

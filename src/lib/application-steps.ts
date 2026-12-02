@@ -25,7 +25,7 @@ const stepSchemas = [
     departure: shape.departure, returnDate: shape.returnDate,
     currency: shape.currency, budget: shape.budget, estimatedCost: shape.estimatedCost,
     profile: financialProfileSchema, stays: shape.stays, declarations: shape.declarations,
-    narratives: narrativeSchema.pick({ funding: true, accommodation: true }).strip(),
+    narratives: narrativeSchema.pick({ funding: true, accommodation: true, insurance: true }).strip(),
   }).superRefine(requireAccommodation),
   z.object({ notes: shape.notes, narratives: narrativeSchema.pick({ fictionalExcerpts: true }).strip() }),
 ] as const;
@@ -39,6 +39,6 @@ export function stepForField(path: string): number {
   if (path.startsWith("profile")) return 1;
   if (path === "notes" || path === "narratives.fictionalExcerpts") return 3;
   if (/^(currency|budget|estimatedCost|stays|declarations)(\.|$)/.test(path) ||
-      path === "narratives.funding" || path === "narratives.accommodation") return 2;
+      path === "narratives.funding" || path === "narratives.accommodation" || path === "narratives.insurance") return 2;
   return 0;
 }

@@ -1,0 +1,19 @@
+Title:           VizeLens — Uygulama Geliştirme Raporu
+Creator:         Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36
+Producer:        Skia/PDF m157
+CreationDate:    Wed Nov 11 19:07:07 2026 IST
+ModDate:         Wed Nov 11 19:07:07 2026 IST
+Custom Metadata: no
+Metadata Stream: no
+Tagged:          yes
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           10
+Encrypted:       no
+Page size:       594.96 x 841.92 pts (A4)
+Page rot:        0
+File size:       1045200 bytes
+Optimized:       no
+PDF version:     1.4

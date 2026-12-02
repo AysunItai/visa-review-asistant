@@ -1,0 +1,96 @@
+{
+  "capturedAt": "2026-11-11T16:47:55.187Z",
+  "baseURL": "http://127.0.0.1:3127",
+  "sample": "clarification",
+  "liveProviderCall": true,
+  "published": {
+    "url": "https://visa-review-asistant.vercel.app/",
+    "status": 200,
+    "title": "VizeLens — Başvuru Ön İnceleme",
+    "heading": "Seyahatinizin ilk adımı."
+  },
+  "reference": "ÖRNEK-001",
+  "departure": "2026-12-11",
+  "returnDate": "2026-12-21",
+  "consentText": "Yanıtlarımı kontrol ettim. Başvurumun yönetici tarafından OpenAI üzerinden analiz edilebileceğini kabul ediyorum.",
+  "submissionStatus": "İnceleme bekliyor",
+  "localChecks": "İnceleme raporu\nİncelemeye hazır\n\nİnceleme raporu oluşturuldu. 2 yerel kural bulgusu incelemeye hazır.\n\nÖN İNCELEME\nÖRNEK-001\n\nAlmanya · Turizm\n\n11 Ara 2026 – 21 Ara 2026\n\nİnceleme özeti\n\nGirilen bilgilerde açıklama gerektiren 2 konu belirlendi. Aşağıdaki bulgular, insan incelemesinde netleştirilebilecek bilgileri ve dayanaklarını gösterir.\n\nSeyahat süresi\n10 gece\n\nGidiş ile dönüş arası\n\nKonaklama kapsamı\n6 / 10\n\nSeyahat içindeki geceler\n\nAçıklama gerektiren konu sayısı\n2\n\nYerel kural bulgusu\n\nYerel kural bulguları\n2 konu\nEksik bilgi\naccommodation.coverage\nKonaklama açıklaması seyahatin tamamını kapsamıyor\n\nGirilen konaklama aralıkları seyahat tarihleri içinde birleştirildi. Çıkış günü gecelemeye dahil edilmedi.\n\nDAYANAK\n\n10 gecelik seyahatin 6 gecesi için konaklama bilgisi girildi.\n\nNETLEŞTİRME SORUSU\n\nKalan 4 gece için konaklama planınız nedir?\n\nTutarsızlık\nbudget.shortfall\nBeyan edilen bütçe, tahmini maliyetin altında\n\nBu karşılaştırma yalnızca sizin girdiğiniz maliyet tahminine dayanır; resmî bir mali yeterlilik koşulu değildir.\n\nDAYANAK\n\nBeyan edilen bütçe €1.800,00, tahmini maliyet €2.400,00. Fark: €600,00.\n\nNETLEŞTİRME SORUSU\n\nBütçe ile maliyet tahmini arasındaki farkı nasıl açıklarsınız?\n\nAI Ön Değerlendirme\nAI kullanılmadı. Yalnızca yerel kontroller çalıştırıldı.\nİnsan değerlendirmesini destekler\n\nBu rapor yalnızca girilen bilgilerdeki eksikleri ve tutarsızlıkları gösterir. Güncel ülke mevzuatını veya belge gerçekliğini doğrulamaz. Kabul/red kararı vermez; son değerlendirme insana aittir.\n\nYalnızca yerel kontroller",
+  "aiHTTPStatus": 200,
+  "ai": {
+    "status": "success",
+    "result": {
+      "concernLevel": "medium",
+      "concernExplanation": "Başvuruda konaklamanın seyahatin tamamını kapsamadığı ve beyan edilen bütçenin kendi maliyet tahmininizin altında kaldığı belirlenmiştir. Bu iki konu, seyahat planı ve finansmanın netleştirilmesini gerektirir.",
+      "concernEvidence": [
+        {
+          "fieldId": "departure",
+          "value": "2026-12-11"
+        },
+        {
+          "fieldId": "returnDate",
+          "value": "2026-12-21"
+        },
+        {
+          "fieldId": "stays.0.checkIn",
+          "value": "2026-12-11"
+        },
+        {
+          "fieldId": "stays.0.checkOut",
+          "value": "2026-12-17"
+        },
+        {
+          "fieldId": "budget",
+          "value": "1800"
+        },
+        {
+          "fieldId": "estimatedCost",
+          "value": "2400"
+        }
+      ],
+      "evidenceSufficiency": "sufficient",
+      "overallAssessment": "clarification_required",
+      "summary": "Seyahat amacı açıkça belirtilmiş olmakla birlikte, sistem kontrollerinin gösterdiği konaklama kapsamı ve bütçe farkı açıklanmalıdır. Bu, resmî bir karar veya sonuç tahmini değildir.",
+      "findings": [],
+      "consistentPoints": [
+        {
+          "explanation": "Turizm amacı ile açıklanan gezi içeriği birbiriyle uyumludur.",
+          "evidence": [
+            {
+              "fieldId": "purpose",
+              "value": "Turizm"
+            },
+            {
+              "fieldId": "narratives.travelPurpose",
+              "value": "Müzeleri ve şehir merkezini gezmek için turistik bir seyahat planlıyorum."
+            }
+          ]
+        },
+        {
+          "explanation": "Seyahat giderlerinin kişinin kendi birikiminden karşılanacağı belirtilmiş; ödeme yöntemleri olarak nakit ve kredi kartı bildirilmiştir.",
+          "evidence": [
+            {
+              "fieldId": "narratives.funding",
+              "value": "Seyahat giderlerini kendi birikimimden karşılamayı planlıyorum."
+            },
+            {
+              "fieldId": "profile.fundingMethods",
+              "value": "Nakit, Kredi kartı"
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "Projede incelenmiş, kaynaklı vize kriterleri bulunmuyor. Bu incelemeyle resmî vize uygunluğu belirlenemez; ülkeye özgü kural veya finansal eşik uygulanmadı.",
+        "Tüm bilgiler başvuru sahibinin beyanıdır. Belge kutuları bilgi beyanını gösterir; belgenin mevcut olduğu, incelendiği veya doğrulandığı anlamına gelmez. Kurgusal alıntılar gerçek belge kanıtı değildir; hiçbir belge doğrulanmadı.",
+        "Bu ön değerlendirme resmî vize kararı, kabul/ret tahmini veya olasılık puanı değildir. Önemli bir sorun bulunmaması vize uygunluğunu doğrulamaz."
+      ]
+    }
+  },
+  "decision": {
+    "action": "request_information",
+    "reason": "Kalan 4 gecenin konaklama planını ve 600 EUR bütçe farkının nasıl karşılanacağını açıklayın.",
+    "savedText": "Demo kararı kaydedildi\n\nEk bilgi gerekli\n\nKalan 4 gecenin konaklama planını ve 600 EUR bütçe farkının nasıl karşılanacağını açıklayın.\n\n11 Kas 2026 19:48\n\nDemo kararını düzenle"
+  },
+  "finalApplicantStatus": "Ek bilgi gerekli",
+  "flowPassed": true
+}
